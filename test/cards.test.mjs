@@ -1,0 +1,113 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createMetrics } from '../lib/metrics.mjs'
+import { parseReport } from '../public/import.js'
+import {
+  sampleData,
+  cast,
+  cardInfo,
+  caption,
+  persona,
+  code,
+  readCode,
+  compare,
+  scores,
+} from '../public/profile.js'
+import { chapters } from '../public/scenes.js'
+import { poster, matchup } from '../public/poster.js'
+
+const example = sampleData[3]
+test('Each sample earns its own card and all three modes include three valid stats', () => {
+  assert.equal(cast.length, 8)
+  for (const d of sampleData) {
+    assert.equal(persona(d), d.persona)
+    const data = parseReport(JSON.stringify(d))
+    for (const mode of [0, 1, 2]) {
+      const x = { ...data, mode }
+      assert.equal(cardInfo(x).tiles.length, 3)
+      assert.doesNotMatch(poster(x) + caption(x), /undefined|NaN/)
+      assert.equal(chapters(x).length, 7)
+    }
+  }
+})
+test('CLI and agent import derive the same persona, including the time of day', () => {
+  const result = createMetrics('All time')
+  const s = result.session()
+  for (let i = 0; i < 22; i++)
+    s.event({ text: 'explain the code', time: new Date(2025, 0, i + 1, 23, 0) })
+  s.close()
+  assert.equal(result.finish().persona, 3)
+  assert.equal(result.finish().persona, parseReport(JSON.stringify(result.finish())).persona)
+})
+test('First and last windows follow timestamps across projects even with unordered sessions', () => {
+  const metrics = createMetrics('All time')
+  for (const block of [2, 0, 1]) {
+    const s = metrics.session()
+    for (let i = 0; i < 100; i++)
+      s.event({
+        text: i < [24, 58, 11][block] ? 'try again' : 'thanks',
+        time: new Date(2025, block, 1, 10, 0, i),
+      })
+    s.close()
+  }
+  const d = metrics.finish()
+  assert.equal(d.first100Corrections, 24)
+  assert.equal(d.last100Corrections, 11)
+  assert.match(chapters(d)[4][1], /24 → 11/)
+  assert.match(caption(d), /24 → 11/)
+  assert.equal(chapters({ ...d, mode: 1 })[4][1], '0×')
+})
+test('Optional trends and outcomes require reasonable counts', () => {
+  const parse = (overrides) => parseReport(JSON.stringify({ ...example, ...overrides }))
+  assert.throws(() => parse({ first100Corrections: 101 }))
+  assert.throws(() => parse({ last100Corrections: null }))
+  assert.throws(() => parse({ corrections: 1 }))
+  assert.throws(() => parse({ bugsFixed: 'positive' }))
+  const legacy = parse({
+    bugsFixed: undefined,
+    features: undefined,
+    first100Corrections: undefined,
+    last100Corrections: undefined,
+  })
+  assert.equal(legacy.bugsFixed, null)
+  assert.equal(legacy.last100Corrections, null)
+  assert.doesNotMatch(caption(legacy), /bugs|features/)
+})
+test('Challenge codes contain one stat and metadata, and handle equal, zero, and missing scores', () => {
+  for (const [metric, value] of Object.entries(scores(example))) {
+    const d = { ...example, metric, mode: 2, handle: 'SECRETUSER', win: 'SECRETPROJECT' }
+    const id = code(d)
+    assert.doesNotMatch(id, /SECRET/)
+    const other = readCode(id.toLowerCase())
+    assert.equal(other.metric, metric)
+    assert.equal(other.value, value)
+    assert.equal(compare(d, id).difference, 0)
+    assert.ok(caption(d).includes(id))
+    assert.ok(chapters(d)[5].includes(id))
+    assert.ok(poster(d).includes(id))
+  }
+  const friend = code({ ...example, metric: 'B' })
+  const self = { ...example, bugsFixed: 0 }
+  assert.equal(compare(self, friend).difference, example.bugsFixed)
+  assert.ok(matchup(self, compare(self, friend)).includes(friend))
+  assert.throws(() => compare({ ...self, bugsFixed: null }, friend))
+})
+test('Reject malformed, out-of-period and mixed demo comparisons and flag partial totals', () => {
+  for (const s of ['VW-9K-8', 'VW-1M-0', '<script>', 'VW-2T--5', 'VW-2B-9999999999999999'])
+    assert.throws(() => readCode(s))
+  const rival = code({ ...example, partial: true })
+  assert.throws(() => compare({ ...example, demo: true }, rival))
+  assert.throws(() => compare({ ...example, year: 'All time' }, rival))
+  assert.match(matchup(example, compare(example, rival)), /Partial/)
+})
+test('Personal highlights are opt-in. Text is escaped and stays out of other modes', () => {
+  const raw = { ...example, handle: 'hidden', win: 'private detail' }
+  assert.doesNotMatch(poster(parseReport(JSON.stringify(raw))), /hidden|private detail/)
+  const publicData = { ...example, win: 'I made <a> & "b"' }
+  assert.match(poster(publicData), /&lt;a&gt; &amp;/)
+  assert.match(chapters(publicData)[0][3], /I made/)
+  for (const mode of [1, 2]) {
+    const d = { ...publicData, mode }
+    assert.doesNotMatch(poster(d) + caption(d) + JSON.stringify(chapters(d)), /I made/)
+  }
+})

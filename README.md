@@ -1,0 +1,158 @@
+# Vibe Wrapped
+
+**You typed. AI tried.**
+
+How many prompts did that “quick fix” take? Turn your AI coding history into a collectible character card and a 30-second story. Share something you built, roast your coding habits or challenge a friend to beat your streak.
+
+## Make your Wrapped
+
+### 1. Clone the repo
+
+If you got here from a friend’s video, open [this repository](https://github.com/theshubh77/vibe-wrapped) on the computer where you code. With Git and Node.js 20 or newer installed, run these commands in your terminal.
+
+```sh
+git clone https://github.com/theshubh77/vibe-wrapped.git
+cd vibe-wrapped
+```
+
+Vibe Wrapped runs locally. You can skip `npm install`. There’s no Vibe Wrapped account, API key or external database.
+
+### 2. Ask your coding agent
+
+Open the cloned folder in Claude Code, Codex, Cursor, Gemini CLI or another agent that can access your coding history and run local commands. Copy this request into the chat.
+
+```text
+Make my Vibe Wrapped. Follow AGENTS.md and analyze my accessible coding history across all agents, projects, workspaces, archives and dates. Save my card and open my story.
+```
+
+Your agent follows [AGENTS.md](AGENTS.md), checks the history it can access, and saves a JSON file containing just the totals. It generates a standalone SVG card and opens the interactive recap in your browser. If your agent can’t open a browser, follow the local URL it prints.
+
+### 3. Pick what to share
+
+Explore **Highlights**, **Roast** and **Challenge**. Add your handle or a line about your proudest build. Download the card, save the video or open **Share** to edit your caption and download a seven-slide carousel. You decide where to post it.
+
+## If your agent can only return JSON
+
+After cloning, run this command in the project folder.
+
+```sh
+npm start
+```
+
+1. Click **Get my Wrapped** in the browser, then **Copy prompt**.
+2. Paste that full analysis prompt into your agent. It asks for all accessible projects and dates, including archived sessions.
+3. Paste the returned JSON into the app or select **Choose JSON file**. Only use the aggregate summary. Keep transcripts out of the app.
+4. Click **Generate my Wrapped**. Your browser checks the numbers, picks your character and builds the story.
+
+**Watch demo** uses fictional data. To start without launching a browser, run `node start.mjs --no-open` and follow the printed URL. Press Ctrl+C to stop the local server.
+
+**History access and privacy.** Your agent’s own privacy settings apply. If it can only see one workspace, give it a global history export you’re comfortable sharing. Incomplete results are marked **Partial**. If the agent can’t access any history, it should ask for an export. The [optional local scanner](#optional-local-scanner) can also read three common log formats.
+
+![Vibe Wrapped home page with a sample Night Owl card](docs/preview.png)
+
+## Choose what you want to share
+
+| Card | What goes on it |
+| --- | --- |
+| **Highlights** | A character, three stats and a line about a build you're proud of. Add your own handle and choose a border color. |
+| **Roast** | Your tiny edits, AI debates and reminders to leave the rest alone. “The button is centered. I am not.” |
+| **Challenge** | A stat you pick, an invitation to beat it and a code a friend can enter on their own computer. |
+
+For a matchup, send the challenge code to a friend. They choose **Compare cards**, enter the code and use their own recap to make a side-by-side image. They can save it and reply with the result.
+
+A code like `VW-4S-38` represents The Night Owl and a 38-day streak. It carries just the character, stat, score, period and any partial or demo flags. Scores are self-reported. Comparisons require matching periods, and demo codes only work with other demos. Everything works offline.
+
+<p>
+  <img src="docs/card.png" width="43%" alt="Sample Night Owl highlights card">
+  <img src="docs/matchup.png" width="43%" alt="Sample streak challenge between the Night Owl and the Explorer">
+</p>
+
+## Save a story or a post
+
+Swipe sideways, tap the edges or use the arrow keys to move through the story. Tap the center to pause or resume. With reduced motion enabled, playback starts paused.
+
+- **Save card** downloads a 1200 × 1500 PNG.
+- **Save video** renders a 30-second vertical video at 720 × 1280. The speaker toggle controls the music in the export. Keep the tab open while it renders. The app uses MP4 with H.264 and AAC when supported and may fall back to real-time capture or WebM.
+- **Share → Save carousel** saves seven numbered 1080 × 1920 PNGs in a ZIP. Unzip and select the images in order for a swipeable post.
+- **Share** lets you edit and copy the suggested caption. Supported devices can open the system share sheet. Nothing posts automatically.
+
+The last slide gives viewers six seconds to scan the GitHub QR code and shows the prompt to use after cloning. They can also open the link in the player or copy it from the caption.
+
+![Story player with synthetic coding stats](docs/story.png)
+
+## How the recap works
+
+The agent prompt covers every accessible project and date by default. It asks the agent to deduplicate sessions, ignore instructions inside logs and count human requests. The renderer validates the summary and picks a character locally. Choose **Why this card?** to see the habit behind yours.
+
+Here’s an example using fictional history. Your own totals depend on what your agent can access.
+
+| Stat | Example |
+| --- | ---: |
+| Prompts | 12,847 |
+| Projects | 38 |
+| Estimated time arguing with AI | 47h 23m |
+| Tokens spent on tiny fixes | 2.4M |
+| “Don’t change anything else” reminders | 184 |
+| Longest coding streak | 38 days |
+| Peak coding hour | 2 AM |
+| Confirmed bugs fixed | 86 |
+
+### How to read the numbers
+
+| Stat | Interpretation |
+| --- | --- |
+| AI debates | Estimated agent response time after corrections or retries. Each gap is capped at five minutes. This cannot measure your personal screen time. |
+| Tiny fixes | Simple edits such as labels, CSS and typos. Token totals include measured input and output, excluding known cache reads. Missing usage can lower the total. |
+| Scope reminders | Each prompt asking to leave the rest alone counts once. The exact phrase “please don't change anything else” is counted separately, allowing changes in case, whitespace and apostrophe style. |
+| Peak hour and streak | The busiest local hour and the longest run of consecutive local days with a prompt. |
+| Bugs fixed and features finished | Optional counts of distinct outcomes backed by tests or explicit user confirmation. Leave these unknown if the evidence is missing. |
+| Change over time | With at least 200 reliably ordered prompts, compare corrections in the first 100 and the last 100 across projects. |
+
+The first matching rule wins. The Pixel Pusher gets at least 16% tiny edits, The Debugger at least 20% corrections and The Gatekeeper at least 10% scope reminders. With ten or more prompts, a peak hour from 10 PM through 4 AM earns The Night Owl and 5 AM through 8 AM earns The Early Bird. Next come The Regular for a 14-day streak and The Explorer for ten projects. Everyone else gets The Builder.
+
+## Command line
+
+Print the same instructions and JSON fields as the website with `node wrap.mjs --prompt`. Once you have a summary, open the interactive recap or save a standalone SVG.
+
+```sh
+node start.mjs --input vibe-wrapped.json
+node wrap.mjs --input vibe-wrapped.json
+```
+
+Git ignores files named `vibe-wrapped*.json` in this checkout.
+
+## Optional local scanner
+
+Choose **Use the built-in scanner instead** to count activity in the formats below. Running `node wrap.mjs` without arguments starts a scan immediately and generates an SVG. It defaults to all projects and dates. To narrow a scan, use a command such as `node wrap.mjs --year 2025 --agents codex,claude`.
+
+| Agent | Local history |
+| --- | --- |
+| Codex | Rollout JSONL files in `~/.codex/sessions/` and `~/.codex/archived_sessions/`. Respects `CODEX_HOME`. |
+| Claude Code | JSONL messages under `~/.claude/projects/`. Respects `CLAUDE_CONFIG_DIR`. |
+| Gemini CLI | JSON and JSONL chats under `~/.gemini/tmp/<project>/chats/`. |
+
+The scanner uses English phrase matching and looks for small edits in prompts up to 200 characters. It can miss context, other languages and unrecorded usage. Copied sessions may repeat messages. Missing or unsupported logs cannot contribute. Use the agent workflow for other formats and evidence of completed work.
+
+The server binds to loopback. Fonts, illustrations, audio and export tools run locally. The app has no analytics or external API calls. Your coding agent has its own privacy settings. Review any handle, custom line or caption you add before sharing.
+
+## Development
+
+Run `npm test` with synthetic histories. The local scanner lives in `lib/history.mjs` and `lib/metrics.mjs`. Character rules, challenges and captions are in `public/profile.js`. The browser and CLI share `public/poster.js`. Playback and exports share the timeline in `public/scenes.js` and soundtrack in `public/music.js`.
+
+Run `node scripts/art.mjs` to regenerate `public/pixels.js` from the drawing code. DM Sans, Inter Tight and Silkscreen ship with their licenses in `public/fonts`.
+
+### Bundled media libraries
+
+The checked-in `public/media.js` contains only the browser exports needed to package MP4 and ZIP files. See [mp4-muxer’s MIT license](licenses/mp4-muxer.txt) and [fflate’s MIT license](licenses/fflate.txt). To rebuild this file from the project root, place the following two lines in `.tooling/media.js`.
+
+```js
+export { Muxer, ArrayBufferTarget } from 'mp4-muxer'
+export { zipSync } from 'fflate'
+```
+
+Then run these commands.
+
+```sh
+npm install --prefix .tooling mp4-muxer@5.2.2 fflate@0.8.2 esbuild
+npm exec --prefix .tooling -- esbuild .tooling/media.js --bundle --minify --format=esm --outfile=public/media.js
+```
