@@ -1,0 +1,14 @@
+{
+  "name": "vibe-wrapped",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Turn your AI coding history into a collectible card, story, and friendly challenge.",
+  "type": "module",
+  "scripts": {
+    "start": "node start.mjs",
+    "test": "node --test test/history.test.mjs test/story.test.mjs test/cards.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

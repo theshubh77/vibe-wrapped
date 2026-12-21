@@ -1,0 +1,13 @@
+.tooling/
+node_modules/
+.env*
+*.log
+.DS_Store
+Thumbs.db
+vibe-wrapped*.png
+vibe-wrapped*.svg
+vibe-wrapped*.json
+
+vibe-wrapped*.mp4
+vibe-wrapped*.webm
+vibe-wrapped*.zip
