@@ -11,7 +11,10 @@ import {
   duration,
   percent,
   titles,
-  invitation,
+  question,
+  pick,
+  scores,
+  scoreUnit,
 } from './profile.js'
 import { ink, cream } from './art.js'
 export { caption } from './profile.js'
@@ -25,118 +28,149 @@ export function chapters(d) {
     .join(' · ')
   const win = d.mode === 0 && d.win
   const pushback = d.seconds != null
-  const origin = [
-    'My AI coding recap',
-    fmt(d.prompts),
-    (d.prompts === 1 ? 'prompt' : 'prompts') + ' in ' + count(d.sessions, 'session'),
-    win ||
-      (d.prompts < 10
-        ? 'We’re still in the talking stage.'
-        : d.mode === 1
-          ? 'If this were a group chat, I’d be on mute.'
+  const contest = d.mode === 2
+  const metric = contest && pick(d)
+  const score = contest && scores(d)[metric]
+  const next =
+    peak != null
+      ? 'Guess my busiest hour.'
+      : d.streak
+        ? 'Guess my longest streak.'
+        : 'How much back and forth is that?'
+  const origin = contest
+    ? [
+        metric === 'S' ? 'My longest streak' : 'My score to beat',
+        fmt(score),
+        scoreUnit(metric, score),
+        'Think you’ve got me? My challenge code is on slide six.',
+      ]
+    : [
+        d.mode === 1
+          ? '“Just one quick question…”'
           : d.projects
-            ? 'I put those prompts to work across ' + count(d.projects, 'project') + '.'
-            : 'It started with “how hard can it be?”'),
-  ]
+            ? 'I took on ' + count(d.projects, 'project')
+            : 'It started with “what if…”',
+        fmt(d.prompts),
+        (d.prompts === 1 ? 'prompt' : 'prompts') + ' in ' + count(d.sessions, 'session'),
+        win ||
+          (d.prompts < 10
+            ? 'We’re still in the talking stage.'
+            : d.mode === 1
+              ? 'I may have had a few follow-ups.'
+              : next),
+      ]
   const rhythm = [
-    'My peak coding hour',
+    'My busiest coding hour',
     peak == null ? 'N/A' : clock(peak),
     days || count(d.sessions, 'session'),
     peak == null
       ? 'My timestamps have gone into witness protection.'
       : dark
-        ? '“One more fix.” A bedtime story for developers.'
+        ? peak < 5
+          ? 'It counts as tomorrow if I haven’t slept yet, right?'
+          : 'I closed the laptop. Then I thought of a better way.'
         : peak < 9
-          ? 'I started debugging before my coffee finished brewing.'
-          : peak <= 14
-            ? 'Lunch break? I had a stack trace.'
-            : 'One last fix before dinner. A classic work of fiction.',
+          ? 'Some people wake up and check the news. I check the logs.'
+          : peak < 12
+            ? 'A quiet morning, a fresh tab, and one suspicious warning.'
+            : peak < 15
+              ? 'I went in for a sandwich and came out with a stack trace.'
+              : peak < 18
+                ? 'Apparently I hit my stride just as the coffee wears off.'
+                : 'Dinner can wait. I think I know what’s wrong.',
   ]
   if (peak == null && d.streak) {
-    rhythm[0] = 'I kept coming back'
+    rhythm[0] = 'My longest streak'
     rhythm[1] = fmt(d.streak)
-    rhythm[2] = 'days in a row'
-    rhythm[3] = 'Somewhere along the way, an experiment became a habit.'
+    rhythm[2] = scoreUnit('S', d.streak)
+    rhythm[3] =
+      d.streak === 1
+        ? 'All streaks start here.'
+        : 'I kept a promise to myself, one small change at a time.'
   }
+  const meetings = Math.floor(d.seconds / 1800)
   const battle =
     focused && d.bugsFixed
       ? [
           'I fixed',
           fmt(d.bugsFixed),
           d.bugsFixed === 1 ? 'confirmed bug' : 'confirmed bugs',
-          'Some of them even stayed fixed.',
+          d.bugsFixed === 1
+            ? 'One less way to ruin someone’s afternoon.'
+            : 'A moment of silence for the bugs you’ll never meet.',
         ]
       : [
           pushback ? 'I spent an estimated' : 'I pushed back',
           pushback ? duration(d.seconds) : fmt(d.corrections) + '×',
           pushback ? 'arguing with AI' : 'on AI answers',
-          d.corrections
-            ? percent(d.corrections, d.prompts) +
-              ' of my prompts were corrections. Code review is alive and well.'
-            : 'No corrections found. My undo button took the day off.',
+          !d.corrections
+            ? 'No corrections on record. My undo key can relax.'
+            : meetings >= 2
+              ? 'Enough for ' + fmt(meetings) + ' half-hour meetings. With a text box.'
+              : percent(d.corrections, d.prompts) + ' of my prompts boiled down to “try again.”',
         ]
+  const partialTokens = d.measured > 0 && d.measured < d.tiny
+  const average = d.measured ? Math.round(d.tokens / d.measured) : 0
   const edits =
     focused && d.features
       ? [
-          'From idea to working code',
+          'From “what if” to “try it”',
           fmt(d.features),
-          d.features === 1 ? 'feature finished' : 'features finished',
-          'Somewhere in there, a “what if” became a “try it.”',
+          scoreUnit('F', d.features),
+          'My favorite part is texting someone “refresh the page.”',
         ]
       : [
-          d.tokens == null ? 'My token bill' : 'I burned',
+          d.tokens == null ? 'My token bill' : 'My “quick fixes” cost',
           d.tokens == null ? 'N/A' : compact(d.tokens),
-          'tokens on ' +
+          (d.tokens === 1 ? 'token' : 'tokens') +
+            ' on ' +
             fmt(d.tiny) +
-            (d.measured < d.tiny && d.measured
-              ? ' tiny edits*'
-              : d.tiny === 1
-                ? ' tiny fix'
-                : ' tiny fixes'),
+            ' ' +
+            scoreUnit('T', d.tiny) +
+            (partialTokens ? '*' : ''),
           d.tokens == null
             ? 'No usage data. The button pleads the Fifth.'
-            : d.measured < d.tiny
-              ? '*Usage recorded for ' + d.measured + ' of ' + d.tiny + ' edits. The rest is a mystery.'
-              : d.tiny
-                ? 'The button is centered. I am not.'
-                : 'The pixels lived to see another day.',
+            : partialTokens
+              ? '*Only ' + fmt(d.measured) + ' of ' + fmt(d.tiny) + ' edits had token counts.'
+              : average && d.tiny > 1
+                ? 'About ' + count(average, 'token') + ' per tweak. “Tiny” did a lot of work there.'
+                : d.tiny
+                  ? 'Somewhere, a button is finally in the right place.'
+                  : 'For once, I left the button alone.',
         ]
   const trend = d.first100Corrections != null && d.last100Corrections != null && focused
+  const delta = d.last100Corrections - d.first100Corrections
   const boundaries = trend
     ? [
-        'My course corrections',
+        'Times I corrected my AI',
         d.first100Corrections + ' → ' + d.last100Corrections,
         'First 100 vs. latest 100 prompts',
-        d.first100Corrections > d.last100Corrections
-          ? 'Fewer rounds of “try again.” I’ll take it.'
-          : d.first100Corrections === d.last100Corrections
-            ? 'My AI and I have settled into a rhythm.'
-            : 'My code reviews got a little more hands-on.',
+        delta < 0
+          ? Math.abs(delta) + ' fewer. One of us is getting better at this.'
+          : delta === 0
+            ? 'Same score. We’re remarkably consistent.'
+            : delta + ' more. I’ve developed a keen eye for nonsense.',
       ]
     : [
-        'I drew the line',
+        'I asked AI to stop there',
         fmt(d.pleas) + '×',
         '“Don’t change anything else.”',
         d.exact
-          ? 'I added “please” ' + count(d.exact, 'time') + '. Diplomacy is exhausting.'
+          ? d.exact === 1
+            ? 'I added “please” once. I was raised right.'
+            : 'I even said “please” ' + count(d.exact, 'time') + '. I was raised right.'
           : d.pleas
-            ? 'I had a very specific vision. It involved fewer files.'
-            : 'I gave the AI free rein. Please check on my repo.',
+            ? 'That’s a lot of legal wording for a typo fix.'
+            : 'No reminders on record. A bold amount of trust.',
       ]
   const reveal = [
-    'I typed. AI tried.',
+    contest ? 'My challenge code is below' : 'Built on vibes.',
     titles[d.persona],
-    d.mode === 2 ? code(d) : '#VibeWrapped',
-    d.mode === 2
-      ? challenge(d)
-      : d.mode === 1
-        ? 'What was your most expensive “quick fix”?'
-        : win
-          ? 'What did you build that you’re proud of?'
-          : invitation[d.persona],
+    contest ? code(d) : '#VibeWrapped',
+    contest ? challenge(d) + ' Reply with the matchup.' : question(d),
   ]
   const outro = [
-    'Make yours.',
+    'Your turn.',
     'Scan to open GitHub',
     repository.slice('https://'.length),
     'Clone the repo. Open it in your coding agent and ask',
@@ -266,15 +300,19 @@ export async function prepare(d) {
     slides[1] = [
       'My average session',
       String(+(d.prompts / d.sessions).toFixed(1)),
-      'prompts per session',
-      'A little back and forth goes a long way.',
+      d.prompts === d.sessions ? 'prompt per session' : 'prompts per session',
+      d.prompts === d.sessions
+        ? 'One prompt per chat. I like a clean slate.'
+        : 'Some of us like to talk it through.',
     ]
   if (slides[3][1] === 'N/A')
     slides[3] = [
       'I asked for',
       fmt(d.tiny),
       d.tiny === 1 ? 'tiny change' : 'tiny changes',
-      'No token counts on file. The button pleads the Fifth.',
+      d.tiny
+        ? 'No usage data. The button has declined to comment.'
+        : 'No tiny edits in sight. Even the pixels got a day off.',
     ]
   const accent = cast[d.persona][1]
   const colors = [accent, '#aaceff', '#ffa895', '#ffdc6f', '#ffbcdc', accent, '#c7acff'].map((c) => [

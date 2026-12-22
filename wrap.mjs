@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
 import { sources, scan } from './lib/history.mjs'
 import { standalone, stats, titles } from './public/poster.js'
+import { cardInfo, fmt } from './public/profile.js'
 
 const help =
   'Usage: node wrap.mjs [--prompt | --input FILE | --year 2025 | --all-time] [--agents codex,claude,gemini]'
@@ -54,14 +55,16 @@ async function main() {
   const file =
     'vibe-wrapped-' + data.year.toString().toLowerCase().replace(' ', '-') + '-' + Date.now() + '.svg'
   await writeFile(file, svg, { flag: 'wx' })
-  console.log('Vibe Wrapped ' + data.year + ' — ' + titles[data.persona])
+  console.log('Vibe Wrapped · ' + data.year + ' · ' + titles[data.persona])
+  console.log(cardInfo(data).headline)
   console.log(
-    data.prompts +
-      ' prompts • ' +
-      data.sessions +
-      ' sessions • ' +
-      (data.streak ?? 'N/A') +
-      ' days in your longest streak',
+    fmt(data.prompts) +
+      (data.prompts === 1 ? ' prompt in ' : ' prompts in ') +
+      fmt(data.sessions) +
+      (data.sessions === 1 ? ' session' : ' sessions') +
+      (data.streak
+        ? ' · Best streak of ' + fmt(data.streak) + (data.streak === 1 ? ' day' : ' days')
+        : ''),
   )
   for (const [label, value] of stats(data)) console.log(label + ' · ' + value)
   console.log('Exact “please don’t change anything else” occurrences · ' + data.exact)

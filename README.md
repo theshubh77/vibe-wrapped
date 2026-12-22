@@ -1,10 +1,14 @@
 # Vibe Wrapped
 
-**You typed. AI tried.**
+**Built on vibes.**
 
-How many prompts did that “quick fix” take? Turn your AI coding history into a collectible character card and a 30-second story. Share something you built, roast your coding habits or challenge a friend to beat your streak.
+From “build me an app” to “please don’t change anything else.” Discover your vibe coding personality, relive the chaos, and share your story.
 
-## Make your Wrapped
+Vibe Wrapped turns your AI coding chats into one of eight collectible cards and a 30-second story. Find your busiest hour, count the tokens spent on tiny fixes, and challenge a friend to beat your streak.
+
+**Before you start, guess your busiest coding hour.** See if you’re off by an hour or an entire sleep schedule.
+
+## Get your card with one prompt
 
 ### 1. Clone the repo
 
@@ -27,9 +31,11 @@ Make my Vibe Wrapped. Follow AGENTS.md and analyze my accessible coding history 
 
 Your agent follows [AGENTS.md](AGENTS.md), checks the history it can access, and saves a JSON file containing just the totals. It generates a standalone SVG card and opens the interactive recap in your browser. If your agent can’t open a browser, follow the local URL it prints.
 
-### 3. Pick what to share
+### 3. Pick your side of the story
 
-Explore **Highlights**, **Roast** and **Challenge**. Add your handle or a line about your proudest build. Download the card, save the video or open **Share** to edit your caption and download a seven-slide carousel. You decide where to post it.
+Was your guess close? Open **Why this card?** to check the numbers. Then try **Highlights**, **Roast** and **Challenge**. Save a card, a video or a seven-slide carousel.
+
+For a more personal card, try one sentence about who uses your project. “I built a bus tracker my dad checks every day” tells a story a commit count never could.
 
 ## If your agent can only return JSON
 
@@ -50,21 +56,22 @@ npm start
 
 ![Vibe Wrapped home page with a sample Night Owl card](docs/preview.png)
 
-## Choose what you want to share
+## Same history, three ways to tell it
 
-| Card | What goes on it |
-| --- | --- |
-| **Highlights** | A character, three stats and a line about a build you're proud of. Add your own handle and choose a border color. |
-| **Roast** | Your tiny edits, AI debates and reminders to leave the rest alone. “The button is centered. I am not.” |
-| **Challenge** | A stat you pick, an invitation to beat it and a code a friend can enter on their own computer. |
+| Mode | What it shows | Example |
+| --- | --- | --- |
+| **Highlights** | Your character, a build you’re proud of and the habits behind it | “My most reliable dependency is me.” |
+| **Roast** | AI arguments, the cost of tiny fixes and the lengths you went to prevent a rewrite | “My one-line fix now has terms of service.” |
+| **Challenge** | A number to beat and a code that lets a friend answer | “Can you beat my 38-day streak?” |
 
-For a matchup, send the challenge code to a friend. They choose **Compare cards**, enter the code and use their own recap to make a side-by-side image. They can save it and reply with the result.
+Send a challenge code to the friend who always says “one last fix.” They choose **Compare cards**, enter your code, and use their own recap to make a side-by-side card. They can send the result back. Rematches are between the two of you.
 
 A code like `VW-4S-38` represents The Night Owl and a 38-day streak. It carries just the character, stat, score, period and any partial or demo flags. Scores are self-reported. Comparisons require matching periods, and demo codes only work with other demos. Everything works offline.
 
 <p>
-  <img src="docs/card.png" width="43%" alt="Sample Night Owl highlights card">
-  <img src="docs/matchup.png" width="43%" alt="Sample streak challenge between the Night Owl and the Explorer">
+  <img src="docs/card.png" width="32%" alt="Night Owl highlights with a 1 AM peak">
+  <img src="docs/roast.png" width="32%" alt="Gatekeeper roast about asking AI to leave everything else alone">
+  <img src="docs/matchup.png" width="32%" alt="A streak challenge between the Night Owl and the Explorer">
 </p>
 
 ## Save a story or a post
@@ -74,13 +81,13 @@ Swipe sideways, tap the edges or use the arrow keys to move through the story. T
 - **Save card** downloads a 1200 × 1500 PNG.
 - **Save video** renders a 30-second vertical video at 720 × 1280. The speaker toggle controls the music in the export. Keep the tab open while it renders. The app uses MP4 with H.264 and AAC when supported and may fall back to real-time capture or WebM.
 - **Share → Save carousel** saves seven numbered 1080 × 1920 PNGs in a ZIP. Unzip and select the images in order for a swipeable post.
-- **Share** lets you edit and copy the suggested caption. Supported devices can open the system share sheet. Nothing posts automatically.
+- **Share** writes two captions in your character’s voice. Pick **Quick post** for a short hook or **Full story** for the numbers behind it. You can edit both drafts independently and copy either. Supported devices can open the system share sheet. Nothing posts automatically.
 
 The last slide gives viewers six seconds to scan the GitHub QR code and shows the prompt to use after cloning. They can also open the link in the player or copy it from the caption.
 
 ![Story player with synthetic coding stats](docs/story.png)
 
-## How the recap works
+## Where the numbers come from
 
 The agent prompt covers every accessible project and date by default. It asks the agent to deduplicate sessions, ignore instructions inside logs and count human requests. The renderer validates the summary and picks a character locally. Choose **Why this card?** to see the habit behind yours.
 
@@ -107,6 +114,8 @@ Here’s an example using fictional history. Your own totals depend on what your
 | Peak hour and streak | The busiest local hour and the longest run of consecutive local days with a prompt. |
 | Bugs fixed and features finished | Optional counts of distinct outcomes backed by tests or explicit user confirmation. Leave these unknown if the evidence is missing. |
 | Change over time | With at least 200 reliably ordered prompts, compare corrections in the first 100 and the last 100 across projects. |
+
+### Which card did you earn?
 
 The first matching rule wins. The Pixel Pusher gets at least 16% tiny edits, The Debugger at least 20% corrections and The Gatekeeper at least 10% scope reminders. With ten or more prompts, a peak hour from 10 PM through 4 AM earns The Night Owl and 5 AM through 8 AM earns The Early Bird. Next come The Regular for a 14-day streak and The Explorer for ten projects. Everyone else gets The Builder.
 

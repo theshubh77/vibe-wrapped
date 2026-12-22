@@ -1,6 +1,6 @@
 import { portraits } from './pixels.js'
 import { ink, cream, heart, mark, icons } from './art.js'
-import { cast, cardInfo, code, scope, titles, compact, duration, fmt } from './profile.js'
+import { cast, cardInfo, code, scope, titles, compact, duration, fmt, scoreUnit } from './profile.js'
 export { titles, compact, duration } from './profile.js'
 export const themes = [
   ['#bb9bff', 'Lilac'],
@@ -98,6 +98,11 @@ export function matchup(d, result) {
   const { other, left, difference, label } = result
   const partial = d.partial || other.partial
   const ids = [d.persona, other.persona]
+  const unit =
+    other.metric === 'S' ? (difference === 1 ? 'day' : 'days') : scoreUnit(other.metric, difference)
+  const kicker = difference
+    ? 'A gap of ' + fmt(difference) + ' ' + unit + '. Rematch?'
+    : 'Dead even. Best of three?'
   return shell(
     `<rect width="400" height="500" fill="${cream}"/>
  ${place(17, 15, 1.28, mark)}${txt('Vibe Wrapped', 54, 35, 21, 950, 'start', 180, -0.055)}
@@ -114,7 +119,7 @@ export function matchup(d, result) {
  </g>`,
    )
    .join('')}
- ${txt(difference ? 'A gap of ' + fmt(difference) + '. Rematch?' : 'A perfect tie. Rematch?', 200, 433, 25, 850)}
+ ${txt(kicker, 200, 433, 25, 850)}
  ${txt('Compare  ' + (left ? code({ ...d, metric: other.metric }) : result.opponentCode), 200, 469, 15, 400, 'middle', 352, 0, 'Pixel')}`,
     label + ' · ' + left + ' vs ' + other.value,
   )

@@ -44,7 +44,7 @@ test('Scenes use local times, handle singular values, and distinguish missing to
   assert.equal(scenes[2][1], '<1m')
   assert.equal(scenes[3][1], 'N/A')
   assert.equal(scenes[3][2], 'tokens on 1 tiny fix')
-  assert.match(scenes[4][3], /1 time\./)
+  assert.match(scenes[4][3], /“please” once\./)
   assert.equal(scenes[5][1], titles[data.persona])
   const other = chapters({ ...data, tiny: 0, tokens: 0, hour: 12, prompts: 42, sessions: 5 })
   assert.equal(other[0][2], 'prompts in 5 sessions')

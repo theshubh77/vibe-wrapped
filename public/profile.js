@@ -5,58 +5,58 @@ export const cast = [
   [
     'The Pixel Pusher',
     '#ffafd0',
-    'The button is centered. I am not.',
-    'Small edits make up at least 16% of prompts.',
-    'You spot details most people scroll past.',
+    'I can hear a pixel out of place.',
+    'At least 16% of your prompts asked for small edits.',
+    'You notice the two pixels everyone else has learned to live with.',
   ],
   [
     'The Builder',
     '#82e4bd',
-    'My favorite prototype is the one that works.',
-    'No single habit outweighs the others in this recap.',
-    'You move between experiments, fixes and finishing touches.',
+    'I turn “someone should” into “try this.”',
+    'You get The Builder when no other card’s rule fits.',
+    'You like an idea best when you can click on it.',
   ],
   [
     'The Debugger',
     '#a4caff',
-    'I put the “why” in “why is this still broken?”',
-    'At least one in five prompts pushed back.',
-    'You keep the AI honest. The first answer is just the opening bid.',
+    'I’m the reason it works on your machine.',
+    'At least one in five prompts corrected an AI answer.',
+    'Your AI calls it done. You try the one input it forgot.',
   ],
   [
     'The Night Owl',
     '#bb9bff',
-    'I turn midnight coffee into code.',
-    'Your busiest hour falls between 10 PM and 4 AM.',
-    'You pick up the keyboard when the group chat goes quiet.',
+    '“One last fix” is my bedtime story.',
+    'With at least ten prompts, your busiest hour is between 10 PM and 4 AM.',
+    'The group chat goes quiet. Your coding chat picks up.',
   ],
   [
     'The Explorer',
     '#ffa97d',
     'My side projects have side projects.',
-    'You worked across at least ten projects.',
-    'You try ideas across different projects. Picking one is the hard part.',
+    'You worked on at least ten projects.',
+    'Some people keep a list of ideas. You give each one a folder.',
   ],
   [
     'The Regular',
     '#87e4d7',
-    'Every day is a good day to ship a small fix.',
-    'You came back at least 14 days in a row.',
-    'Even on the quiet days, you showed up.',
+    'My most reliable dependency is me.',
+    'You coded with AI at least 14 days in a row.',
+    'You came back on the boring days, too. That’s the hard part.',
   ],
   [
     'The Gatekeeper',
     '#ffbd68',
-    'One-line change. I said ONE line.',
-    'At least one in ten prompts set a boundary.',
-    'You know the difference between a tiny fix and a surprise rewrite.',
+    'I can spot a refactor in a typo fix.',
+    'At least one in ten prompts asked AI to leave other code alone.',
+    'You know how quickly “fix the typo” can become “migrate the database.”',
   ],
   [
     'The Early Bird',
     '#9fcbff',
     'First coffee. Second commit.',
-    'Your busiest hour falls between 5 AM and 8 AM.',
-    'You get to the editor before most alarms go off.',
+    'With at least ten prompts, your busiest hour is between 5 AM and 8 AM.',
+    'You’re already debugging when the first alarm goes off.',
   ],
 ]
 export const titles = cast.map((c) => c[0])
@@ -94,7 +94,7 @@ export function why(d) {
       clock(d.hour) + ' was your busiest hour.',
       'You worked in ' + d.projects + ' projects.',
       'Your longest streak ran for ' + d.streak + ' days.',
-      percent(d.pleas, d.prompts) + ' of your prompts asked for restraint.',
+      percent(d.pleas, d.prompts) + ' of your prompts asked AI to stick to the task.',
       clock(d.hour) + ' was your busiest hour.',
     ][d.persona] +
     ' ' +
@@ -103,7 +103,7 @@ export function why(d) {
 }
 export const modes = ['Highlights', 'Roast', 'Challenge']
 export const metrics = {
-  S: ['Best streak', 'day streak'],
+  S: ['Best streak', 'days in a row'],
   B: ['Bugs fixed', 'bugs fixed'],
   P: ['Projects', 'projects'],
   A: ['Active days', 'active days'],
@@ -238,38 +238,51 @@ export const sampleData = [
     last100Corrections: 8 + i,
   }),
 )
+// Separate the joke on a card from the line someone would actually reply to.
+const roasts = [
+  'The button is centered. I am not.',
+  'My MVP has a director’s cut.',
+  'I got a second opinion. From the same AI.',
+  'I moved sleep to the backlog.',
+  'My backlog has a waiting list.',
+  'Apparently this is my daily crossword.',
+  'My one-line fix now has terms of service.',
+  'I open the terminal before both eyes.',
+]
 export function roast(d) {
-  if (d.tiny && d.tiny >= d.prompts * 0.16) return 'The button is centered. I am not.'
-  if (d.pleas >= d.prompts * 0.1) return 'My love language is “nothing else.”'
-  if (d.corrections >= d.prompts * 0.2) return 'I got a second opinion. From the same AI.'
-  if (d.hour != null && (d.hour < 5 || d.hour >= 22))
-    return 'Sleep is a feature. I moved it to the backlog.'
-  if (d.streak >= 14) return 'My most stable dependency is this habit.'
-  if (d.projects >= 10) return 'I collect side projects like browser tabs.'
-  return d.prompts >= 100
-    ? 'If this were a group chat, I’d be on mute.'
-    : 'We’re still in the talking stage.'
+  if (d.prompts < 10 && d.persona === 1) return 'We’re still in the talking stage.'
+  return roasts[d.persona]
+}
+const units = {
+  B: 'bug fixed',
+  P: 'project',
+  A: 'active day',
+  F: 'feature finished',
+  T: 'tiny fix',
+  C: 'correction',
+  N: 'session',
+  M: 'prompt',
+}
+export function scoreUnit(key, n) {
+  if (key === 'S' && n === 1) return 'day'
+  return n === 1 ? units[key] : metrics[key][1]
 }
 export function challenge(d) {
-  const key = pick(d),
-    v = scores(d)[key],
-    n = fmt(v)
-  const suffix =
-    v === 1
-      ? {
-          B: 'bug fixed',
-          P: 'project',
-          A: 'active day',
-          F: 'feature finished',
-          T: 'tiny fix',
-          C: 'correction',
-          N: 'session',
-          M: 'prompt',
-        }[key]
-      : metrics[key][1]
-  return key === 'S'
-    ? 'Can you beat my ' + n + '-day streak?'
-    : n + ' ' + suffix + '. What’s your count?'
+  const key = pick(d)
+  const value = scores(d)[key]
+  const n = fmt(value)
+  const score = n + ' ' + scoreUnit(key, value)
+  return {
+    S: 'Can you beat my ' + n + '-day streak?',
+    B: score + '. Who caught more?',
+    P: score + '. How big is your pile?',
+    A: score + '. Who showed up more?',
+    F: score + '. Your move.',
+    T: score + '. Who fussed more?',
+    C: score + '. Who said “no” more?',
+    N: score + '. How often do you go back?',
+    M: score + '. Who talks more?',
+  }[key]
 }
 export function cardInfo(d) {
   const mode = d.mode || 0,
@@ -285,7 +298,7 @@ export function cardInfo(d) {
   if (mode === 1) {
     if (d.seconds != null && d.seconds > 0) add('~' + duration(d.seconds), 'AI debates', 'C')
     if (d.tokens != null && d.tokens > 0)
-      add(compact(d.tokens), d.measured < d.tiny ? 'Min. tokens' : 'Fix tokens', 'T')
+      add(compact(d.tokens), d.measured < d.tiny ? 'Known tokens' : 'Tiny fix tokens', 'T')
     if (d.pleas) add(compact(d.pleas) + '×', '“Nothing else”', 'N')
     ;['C', 'T', 'M'].forEach(metric)
   } else {
@@ -310,66 +323,95 @@ export function scope(d) {
 }
 const plural = (n, word) => fmt(n) + ' ' + word + (n === 1 ? '' : 's')
 export const invitation = [
-  'What’s the tiniest UI detail you refuse to let slide?',
-  'Show me something you built with AI that you actually use.',
-  'What’s the weirdest bug you’ve fixed lately?',
-  'Night shift or morning shift? Drop your peak coding hour.',
-  'Which side project are you still thinking about?',
-  'How many days in a row did you build something?',
-  'What’s your go-to line to keep AI from rewriting the app?',
-  'Do you write code before or after your first coffee?',
+  'What’s the smallest detail you’ve spent an hour fixing?',
+  'What did you build that you still use every day?',
+  'What’s the weirdest thing that fixed a bug for you?',
+  'What time does “one last fix” usually end for you?',
+  'Which side project deserves a second chance?',
+  'What keeps you coming back on day two?',
+  'What do you say to stop a one-line fix becoming a rewrite?',
+  'What comes first for you, coffee or code?',
 ]
-export function caption(d, demo = false) {
-  const title =
-    (demo || d.demo ? 'Demo · ' : '') +
-    (d.partial ? 'Partial recap · ' : '') +
-    (d.handle ? '@' + d.handle + ' · ' : '') +
-    titles[d.persona] +
-    ' · ' +
-    d.year
-  const { headline } = cardInfo(d)
-  const body = [title, headline, '']
-  if (d.mode === 2) {
-    body.push(
-      'My Vibe Wrapped challenge code is ' + code(d) + '.',
-      'Open Compare cards in Vibe Wrapped and reply with the matchup.',
+const roastInvites = [
+  'Which takes longer, building the button or lining it up?',
+  'What did you sneak into your “minimum” viable product?',
+  'What’s your polite version of “try again”?',
+  'What’s the latest you’ve stayed up for a “quick fix”?',
+  'How many unfinished repos do you have open?',
+  'What’s your longest streak?',
+  'What did AI rewrite when you asked for a typo fix?',
+  'How early is too early to debug?',
+]
+export function question(d) {
+  if (d.mode === 1) return roastInvites[d.persona]
+  return d.win ? 'What did you build that made someone’s day?' : invitation[d.persona]
+}
+
+function highlights(d) {
+  const wins = []
+  if (d.features) wins.push('finished ' + plural(d.features, 'feature'))
+  if (d.bugsFixed) wins.push('fixed ' + plural(d.bugsFixed, 'bug'))
+  const outcome = wins.length ? 'I ' + wins.join(' and ') + '.' : ''
+  const signature = [
+    fmt(d.tiny) + ' ' + scoreUnit('T', d.tiny) + '. Every pixel counts.',
+    outcome,
+    percent(d.corrections, d.prompts) + ' of my prompts were corrections.',
+    'My busiest coding hour was ' + clock(d.hour) + '.',
+    plural(d.projects ?? 0, 'project') + ' and counting.',
+    fmt(d.streak ?? 0) + ' days in a row.',
+    'I asked AI to leave the rest alone ' + fmt(d.pleas) + '×.',
+    'My busiest coding hour was ' + clock(d.hour) + '.',
+  ][d.persona]
+  const lines = [signature, outcome]
+  if (d.streak > 1) lines.push(fmt(d.streak) + ' days in a row.')
+  if (d.projects && d.persona !== 4) lines.push('I worked on ' + plural(d.projects, 'project') + '.')
+  lines.push(plural(d.prompts, 'prompt') + ' across ' + plural(d.sessions, 'session') + '.')
+  return [...new Set(lines.filter(Boolean))].slice(0, 2)
+}
+function roastStats(d) {
+  const lines = []
+  if (d.seconds)
+    lines.push(
+      d.seconds < 60
+        ? 'Under a minute arguing with AI.'
+        : 'About ' + duration(d.seconds) + ' arguing with AI.',
     )
-  } else if (d.mode === 1) {
-    if (d.seconds) body.push('I spent about ' + duration(d.seconds) + ' arguing with AI.')
-    if (d.tokens)
-      body.push(
-        compact(d.tokens) +
-          ' tokens went to ' +
-          fmt(d.measured ?? d.tiny) +
-          (d.measured < d.tiny ? ' measured' : '') +
-          (d.tiny === 1 ? ' tiny fix.' : ' tiny fixes.'),
-      )
-    if (d.pleas) body.push('I asked it to leave everything else alone ' + fmt(d.pleas) + '×.')
-    if (!d.seconds && !d.pleas && !d.tokens)
-      body.push(plural(d.prompts, 'prompt') + ' later, here we are.')
-    body.push('', 'What’s the smallest fix that swallowed your afternoon?')
+  if (d.tokens) {
+    const measured = d.measured ?? d.tiny
+    const fixes =
+      measured < d.tiny
+        ? fmt(measured) +
+          (measured === 1 ? ' measured fix out of ' : ' measured fixes out of ') +
+          fmt(d.tiny)
+        : fmt(d.tiny) + (d.tiny === 1 ? ' tiny fix' : ' tiny fixes')
+    lines.push(compact(d.tokens) + (d.tokens === 1 ? ' token' : ' tokens') + ' on ' + fixes + '.')
+  }
+  if (d.pleas) lines.push('I asked AI to leave the rest alone ' + fmt(d.pleas) + '×.')
+  if (!lines.length) lines.push(plural(d.prompts, 'prompt') + ' later, here we are.')
+  return lines
+}
+export function caption(d, demo = false, short = false) {
+  if (demo && !d.demo) d = { ...d, demo: true }
+  const note = (d.demo ? 'Demo · ' : '') + (d.partial ? 'Partial recap · ' : '')
+  const byline = (d.handle ? '@' + d.handle + ' · ' : '') + titles[d.persona] + ' · ' + d.year
+  const body = [note + cardInfo(d).headline]
+  if (d.mode === 2) {
+    body.push('', 'Compare cards → ' + code(d))
+    if (!short) body.push('Paste my code into Vibe Wrapped and reply with our matchup.')
   } else {
-    if (d.hour != null) body.push('My busiest coding hour was ' + clock(d.hour) + '.')
-    if (d.streak > 1) body.push('My longest streak was ' + fmt(d.streak) + ' days.')
-    if (d.features || d.bugsFixed) {
-      const wins = []
-      if (d.features) wins.push('finished ' + plural(d.features, 'feature'))
-      if (d.bugsFixed) wins.push('fixed ' + plural(d.bugsFixed, 'bug'))
-      body.push('I ' + wins.join(' and ') + '.')
-    } else if (d.projects) body.push('I worked on ' + plural(d.projects, 'project') + '.')
-    else
-      body.push(
-        'I sent ' + plural(d.prompts, 'prompt') + ' across ' + plural(d.sessions, 'session') + '.',
-      )
-    if (d.first100Corrections != null)
-      body.push(
-        'Corrections per 100 prompts, first vs. latest — ' +
+    const lines = d.mode === 1 ? roastStats(d) : highlights(d)
+    if (!short && d.mode !== 1 && d.first100Corrections != null)
+      lines.push(
+        'First 100 prompts vs. latest 100 — ' +
           d.first100Corrections +
           ' → ' +
           d.last100Corrections +
-          '.',
+          ' corrections.',
       )
-    body.push('', d.win ? 'What did you build that you’re proud of?' : invitation[d.persona])
+    body.push('', ...(short ? lines.slice(0, 1) : lines), '', question(d))
   }
-  return [...body, '', 'Make yours → ' + repository, '#VibeWrapped'].join('\n')
+  const footer = ['', byline + ' · #VibeWrapped', 'Make yours → ' + repository]
+  // Keep the invitation, code and coverage flags intact even with a long custom win.
+  if (short && [...body, ...footer].join('\n').length > 280 && d.mode !== 2) body.splice(1, 2)
+  return [...body, ...footer].join('\n')
 }

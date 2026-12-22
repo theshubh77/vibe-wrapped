@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#faf9f4" />
-    <title>Vibe Wrapped — You typed. AI tried.</title>
+    <title>Vibe Wrapped — Built on vibes.</title>
     <meta
       name="description"
-      content="Turn your AI coding history into a collectible character card and a 30-second story. Show your wins, roast your habits or challenge a friend."
+      content="From “build me an app” to “please don’t change anything else.” Discover your vibe coding personality, relive the chaos, and share your story."
     />
     <link rel="icon" href="/mark.svg" />
     <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
@@ -32,8 +32,8 @@
       <section class="copy">
         <div class="eyebrow"><span class="spark"></span> AI coding recap</div>
         <h1>
-          You typed.<br /><span
-            >AI tried.<svg class="cursor" viewBox="0 0 26 30" aria-hidden="true">
+          Built on <br /><span
+            >vibes.<svg class="cursor" viewBox="0 0 26 30" aria-hidden="true">
               <path
                 fill="#18161f"
                 d="M1 0h3v2h3v2h3v2h3v2h3v2h3v2h3v2h3v3H14v3h2v4h2v4h-4v2h-4v-3H8v-4H6v-3H5v2H3v2H1z"
@@ -45,8 +45,8 @@
           ></span>
         </h1>
         <p>
-          How many prompts did that “quick fix” take? Turn your AI coding history into a collectible card
-          and a 30-second story.
+          From “build me an app” to “please don’t change anything else.”
+          <span>Discover your vibe coding personality, relive the chaos, and share your story.</span>
         </p>
         <div class="actions">
           <button class="btn primary" id="start">
@@ -121,14 +121,13 @@
     <section id="preview">
       <section id="guide" aria-labelledby="guide-title">
         <div class="eyebrow">How it works</div>
-        <h2 id="guide-title" tabindex="-1">Make your Wrapped.</h2>
+        <h2 id="guide-title" tabindex="-1">Your card in one prompt.</h2>
         <ol class="steps">
           <li>
             <div class="step-copy">
               <h3>Clone the repo</h3>
               <p>
-                Run these commands on the computer where you code. You’ll need Git and Node.js 20 or
-                newer.
+                Clone the repo on the computer where you code. You’ll need Git and Node.js 20 or newer.
               </p>
               <a
                 href="https://github.com/theshubh77/vibe-wrapped"
@@ -149,10 +148,10 @@ cd vibe-wrapped</pre>
           </li>
           <li>
             <div class="step-copy">
-              <h3>Ask your coding agent</h3>
+              <h3>Ask for your recap</h3>
               <p>
-                Open the cloned folder in Claude Code, Codex, Cursor, Gemini CLI or another agent with
-                history access. Paste this request.
+                Open the folder in Claude Code, Codex, Cursor, Gemini CLI or another agent with history
+                access. Give it this prompt.
               </p>
             </div>
             <div class="snippet">
@@ -168,25 +167,25 @@ cd vibe-wrapped</pre>
           </li>
           <li>
             <div class="step-copy">
-              <h3>Pick what to share</h3>
+              <h3>Pick your side of the story</h3>
               <p>
-                Your agent saves a JSON summary and opens your recap locally. Download your card,
-                30-second video or seven-slide carousel. Edit the caption before posting.
+                Your agent saves the totals as JSON and opens your recap locally. Try a preview, then
+                share your card, 30-second video or seven-slide carousel.
               </p>
             </div>
             <div class="mode-demos" role="group" aria-label="Preview sharing modes with demo data">
               <button><b>Highlights</b><span>Show what you built</span></button>
-              <button><b>Roast</b><span>Laugh at your “quick fixes”</span></button>
-              <button><b>Challenge</b><span>Invite a friend to beat your score</span></button>
+              <button><b>Roast</b><span>See the bill for “one tiny change”</span></button>
+              <button><b>Challenge</b><span>Put your streak on the line</span></button>
             </div>
           </li>
         </ol>
         <div class="guide-questions">
           <details id="manual">
-            <summary>Can’t run commands in your agent? Use the browser.</summary>
+            <summary>Can my agent just give me the JSON?</summary>
             <p>
-              After cloning, run <code>npm start</code> in the project folder. If you’re already on this
-              page, you can start here.
+              Yes. After cloning, run <code>npm start</code> in the project folder. Already here? Jump
+              straight in.
             </p>
             <ol>
               <li>Choose <strong>Get my Wrapped</strong>, then <strong>Copy prompt</strong>.</li>
@@ -202,10 +201,11 @@ cd vibe-wrapped</pre>
             <button class="btn primary" id="guide-import">Get my Wrapped →</button>
           </details>
           <details>
-            <summary>What does my agent count?</summary>
+            <summary>Does it count every “please don’t change anything else”?</summary>
             <p>
-              Choose <strong>Why this card?</strong> in your recap to see your numbers. Here’s a
-              fictional example.
+              Yes, when your agent can see the messages. It counts exact matches and broader requests to
+              leave the rest alone. Open <strong>Why this card?</strong> to see all your numbers. Here’s
+              a fictional example.
             </p>
             <dl>
               <div>
@@ -242,13 +242,12 @@ cd vibe-wrapped</pre>
               </div>
             </dl>
             <p>
-              Debate time estimates agent activity after corrections. Tiny fixes include CSS tweaks and
-              label changes with recorded token usage. The exact phrase “please don’t change anything
-              else” gets its own count.
+              Debate time estimates how long your agent worked after you pushed back. Tiny fixes include
+              CSS tweaks and label changes. Tokens only count when your agent logged the usage.
             </p>
           </details>
           <details>
-            <summary>What stays private? What if history is missing?</summary>
+            <summary>Who sees my chats? What if some are missing?</summary>
             <p>
               Vibe Wrapped runs locally without an account, API key or external database. Your coding
               agent’s own privacy settings apply. Only bring back totals. Keep raw chats out of the app.
@@ -266,12 +265,12 @@ cd vibe-wrapped</pre>
         </div>
       </section>
       <div id="gallery">
-        <div class="eyebrow">The collection</div>
-        <h2>Which one are you?</h2>
-        <p>Pick a card to see what earns it.</p>
+        <div class="eyebrow">The lineup</div>
+        <h2>Which card would your AI pick?</h2>
+        <p>Make a guess. Tap a card to peek, then let your history settle it.</p>
       </div>
       <div class="rail"></div>
-      <button class="btn primary" id="bottom">Find my card →</button>
+      <button class="btn primary" id="bottom">Reveal my card →</button>
     </section>
     <main id="report" hidden></main>
     <dialog id="modal" aria-labelledby="heading">

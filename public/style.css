@@ -199,7 +199,7 @@ main {
 }
 h1 {
   font:
-    840 clamp(68px, 7.83vw, 108px)/1.02 Tight,
+    840 clamp(80px, 9.6vw, 134px)/0.94 Tight,
     DM,
     sans-serif;
   letter-spacing: -0.027em;
@@ -212,9 +212,9 @@ h1 span {
 }
 .cursor {
   position: absolute;
-  left: 104%;
+  left: 106%;
   bottom: 0;
-  width: 0.5em;
+  width: 0.46em;
   transform: rotate(-9deg);
 }
 .copy p,
@@ -229,7 +229,7 @@ h1 span {
 .copy p {
   margin: 28px 0 33px;
   max-width: 23em;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .actions {
   gap: 15px;
@@ -428,6 +428,7 @@ h1 span {
 #guide h2,
 #gallery h2 {
   font-size: clamp(38px, 4vw, 64px);
+  text-wrap: balance;
 }
 #gallery p {
   margin: 10px auto 40px;
@@ -708,7 +709,7 @@ h1 span {
     margin-top: 47px;
   }
   h1 {
-    font-size: min(7.8vw, 13.2vh);
+    font-size: min(9.6vw, 15.1vh, 134px);
   }
   .copy p {
     margin: 23px 0 27px;
@@ -825,8 +826,11 @@ h1 span {
     margin: 24px auto 28px;
     font-size: 18px;
   }
+  .copy p span {
+    display: block;
+  }
   h1 {
-    font-size: min(15vw, 94px);
+    font-size: min(19.5vw, 104px);
   }
   #stack {
     width: min(64vw, 380px);
@@ -900,9 +904,6 @@ h1 span {
   }
   .spark {
     width: 21px;
-  }
-  h1 {
-    font-size: 15.8vw;
   }
   .copy p {
     font-size: 16.5px;
@@ -1371,6 +1372,27 @@ textarea {
   margin-top: 15px;
   resize: vertical;
 }
+.caption-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 -5px;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.caption-options .switcher {
+  order: 0;
+  margin: 0;
+}
+.caption-options .switcher button {
+  font-size: 14px;
+  padding: 8px 11px;
+}
+#length {
+  color: #5e5b64;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
 #copy {
   margin: 10px 0 12px;
 }
@@ -1731,7 +1753,7 @@ select {
   color: #aa2632;
 }
 #caption {
-  height: 194px;
+  height: 204px;
 }
 @media (min-width: 821px) and (max-height: 820px) {
   #report {

@@ -30,6 +30,57 @@ test('Each sample earns its own card and all three modes include three valid sta
     }
   }
 })
+test('Characters have distinct hooks and invitations, and quick posts preserve scope and credit', () => {
+  const hooks = new Set()
+  for (const sample of sampleData) {
+    const profile = { ...sample, demo: true, partial: true, handle: 'a'.repeat(18) }
+    for (const mode of [0, 1, 2]) {
+      const d = { ...profile, mode }
+      const full = caption(d)
+      const quick = caption(d, true, true)
+      if (mode !== 2) {
+        hooks.add(cardInfo(d).headline)
+        assert.ok(full.includes(chapters(d)[5][3]))
+        assert.ok(quick.includes('?'))
+      } else {
+        assert.ok(quick.includes(code(d)))
+      }
+      for (const variant of [full, quick]) {
+        assert.match(variant, /^Demo · Partial recap · /)
+        assert.ok(variant.includes('@' + d.handle))
+        assert.ok(variant.includes(cardInfo(d).headline))
+        assert.ok(variant.includes('https://github.com/theshubh77/vibe-wrapped'))
+      }
+      assert.ok(quick.length <= 280)
+      assert.ok(quick.length < full.length)
+    }
+    const personalized = { ...profile, win: 'w'.repeat(58) }
+    const quick = caption(personalized, true, true)
+    assert.ok(quick.includes(personalized.win))
+    assert.ok(quick.length <= 280)
+  }
+  assert.equal(hooks.size, 16)
+})
+test('Challenge stories open with the exact chosen score and keep the same code on slide six', () => {
+  const profile = { ...example, mode: 2 }
+  for (const [metric, value] of Object.entries(scores(profile))) {
+    const d = { ...profile, metric }
+    const scenes = chapters(d)
+    assert.equal(scenes[0][1], value.toLocaleString('en'))
+    assert.equal(scenes[5][2], code(d))
+    assert.ok(caption(d, false, true).includes(code(d)))
+  }
+})
+test('Roast comparisons use recorded time and measured fixes, including partial and singular counts', () => {
+  const d = { ...example, mode: 1, seconds: 3600, tiny: 2, measured: 2, tokens: 1500 }
+  assert.match(chapters(d)[2][3], /2 half-hour meetings/)
+  assert.match(chapters(d)[3][3], /750 tokens per tweak/)
+  const partial = { ...d, measured: 1, tokens: 1 }
+  assert.match(chapters(partial)[3][3], /1 of 2/)
+  assert.match(caption(partial), /1 token on 1 measured fix out of 2/)
+  const missing = { ...d, measured: 0, seconds: null, tokens: null }
+  assert.doesNotMatch(caption(missing), /meetings|arguing|tokens|N\/A|NaN/)
+})
 test('CLI and agent import derive the same persona, including the time of day', () => {
   const result = createMetrics('All time')
   const s = result.session()

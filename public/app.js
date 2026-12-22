@@ -120,8 +120,8 @@ $('start').onclick = $('bottom').onclick = $('guide-import').onclick = choose
 $('demo').onclick = () => demo(true)
 $('privacy').onclick = () =>
   show(
-    'You choose what leaves.',
-    `<p>Your recap is generated in this browser. The local app has no accounts, tracking or external API calls. Your coding agent’s own data settings still apply.</p><p>Only paste the totals. Your handle and personal highlight are optional. Preview your card before sharing. A challenge code contains one stat, your character, the time period and a partial-history flag.</p><button id="got" class="btn primary full">Got it</button>`,
+    'Your chats stay yours.',
+    `<p>Vibe Wrapped builds your recap here in your browser. It has no accounts, tracking or external API calls. Your coding agent’s privacy settings still apply.</p><p>Paste only totals. Add a handle or a project highlight if you want it on the post. A challenge code holds one score, your character, the time period and any demo or partial flags.</p><button id="got" class="btn primary full">Got it</button>`,
   )
 let noticeTimer
 function toast(text) {
@@ -155,9 +155,9 @@ $('how').onclick = () => {
     'How it works',
     `
  <ol>
-  <li><strong>Copy the prompt</strong><p>Ask any coding agent to review all accessible projects and dates. Its privacy settings apply.</p></li>
-  <li><strong>Paste the JSON</strong><p>Vibe Wrapped checks the totals in your browser. No transcript upload required.</p></li>
-  <li><strong>Reveal your card</strong><p>Show off a build, share a roast or send a friend a challenge code. Save your card, a ${storySeconds}-second story or ${durations.length} slides.</p></li>
+  <li><strong>Copy the prompt</strong><p>Your coding agent checks every project, archive and date it can access. Its privacy settings apply.</p></li>
+  <li><strong>Paste the JSON</strong><p>Bring back just the numbers. Vibe Wrapped checks them in your browser.</p></li>
+  <li><strong>Reveal your card</strong><p>Pick a win, own the roast or put a streak on the line. Save your card, a ${storySeconds}-second story or ${durations.length} slides.</p></li>
  </ol>
  <details><summary>How accurate are the numbers?</summary>
  <p>Your agent interprets the conversations it can access. The optional built-in scanner uses English phrases. Argument time counts agent activity following corrections like “try again,” with gaps capped at five minutes. Tiny fixes are short requests about things like CSS, labels, or typos. We add reported tokens for those turns, excluding cached reads when available. Missing usage can undercount the total.</p>
@@ -191,7 +191,7 @@ function failed(error) {
   $('retry').onclick = choose
 }
 async function scanLocal() {
-  show('Looking for histories…', '<p>Checking local session folders.</p>', 'busy')
+  show('Looking for saved chats…', '<p>Checking local session folders.</p>', 'busy')
   let flags
   try {
     flags = await api('sources')
@@ -201,7 +201,7 @@ async function scanLocal() {
   const ids = Object.keys(names)
   const found = ids.some((id) => flags[id])
   show(
-    found ? 'Who helped you code?' : 'No histories found',
+    found ? 'Who was on your team?' : 'No histories found',
     `
   <p>${found ? 'Choose which local histories to scan. Your conversations stay on this device.' : 'Run this app on the computer where you use one of these coding agents.'}</p>
   <form id="picker">
@@ -235,7 +235,7 @@ async function scanLocal() {
     const form = new FormData(e.target)
     const period = form.get('year')
     show(
-      'Counting the “try again”s…',
+      'Counting second opinions…',
       '<div class="meter"></div><p>Reading your local sessions. Large histories can take a minute.</p>',
       'busy',
     )
@@ -285,8 +285,8 @@ window.addEventListener('popstate', () => {
 })
 $('join').onclick = () => {
   show(
-    'Got a challenge?',
-    `<p>Enter a friend’s code, then bring your own stats. Your totals stay on this device.</p>
+    'Someone called you out?',
+    `<p>Paste their code, then add your stats. You’ll get a side-by-side card to send back.</p>
  <form id="join-form"><label>Friend’s code<input id="their-code" spellcheck="false" placeholder="VW-4S-38" maxlength="40" required></label><p id="badcode" role="alert"></p>
  <button class="btn primary full">Continue ${arrow}</button></form>`,
   )
@@ -305,15 +305,15 @@ $('join').onclick = () => {
 }
 function choose() {
   show(
-    'Bring your history',
-    `<p>Use any coding agent that can read your history across projects.</p>
+    'Find your card',
+    `<p>Eight cards. One’s yours. Let your coding chats decide.</p>
  <div class="importer">
- <strong>1. Ask your coding agent</strong>
- <p id="request-period">Copy this prompt into your agent. It asks for all projects and dates, including archives.</p>
+ <strong>1. Send this to your coding agent</strong>
+ <p id="request-period">It checks every project, date and archive your agent can access.</p>
  <button id="prompt" class="btn primary full">${copy} Copy prompt</button>
  <details id="instructions"><summary>Read the prompt</summary><textarea id="task" aria-label="Agent prompt" readonly rows="7"></textarea></details>
- <strong>2. Bring back the totals</strong>
- <textarea id="json" spellcheck="false" rows="4" aria-label="JSON from your agent" placeholder="Paste the JSON response here"></textarea>
+ <strong>2. Bring back just the numbers</strong>
+ <textarea id="json" spellcheck="false" rows="4" aria-label="JSON from your agent" placeholder="Paste the JSON summary here"></textarea>
  <div class="file-row"><button id="openfile">Choose JSON file</button><span>Processed in your browser</span></div>
  <input type="file" id="file" accept=".json,application/json" hidden>
  <p role="alert" id="issue"></p>
@@ -401,9 +401,9 @@ function breakdown(d) {
 function personalize(d, update) {
   show(
     'Make it yours',
-    `<p>Optional details for your public recap. Leave out anything private.</p>
+    `<p>What did you build, and who uses it? One line is plenty. Only add details you want to share.</p>
  <form id="custom"><label>Handle <small>Card and story</small><input id="handle" type="text" maxlength="19" pattern="@?[a-zA-Z0-9_.]{1,18}" title="Up to 18 letters, digits, dots or underscores" placeholder="@yourname"></label>
- <label>Your proudest build <small>Highlights only</small><input id="win" maxlength="58" placeholder="I made a recipe app for my dad."></label>
+ <label>Your proudest build <small>Highlights only</small><input id="win" maxlength="58" placeholder="I built a bus tracker my dad checks every day."></label>
  <div class="field">Card border <small>Card only</small></div>
  <div class="colors">${themes.map(([color, name], i) => `<button type="button" aria-label="${name}" aria-pressed="${i === d.theme}" style="--color:${color}"></button>`).join('')}
  <button type="button" id="reset">Default</button></div>
@@ -437,10 +437,10 @@ function personalize(d, update) {
 function contest(d, provided = '') {
   show(
     'Compare cards',
-    `<p>Paste a friend’s challenge code. You’ll compare one stat over the same period. No lookup or account required.</p>
+    `<p>One stat. Same time period. Paste a friend’s code to see how close it is.</p>
  <form id="contest"><label>Friend’s code<input id="rival" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="VW-4S-38" required maxlength="40"></label>
  <p id="badcode" role="alert"></p><button class="btn primary full">Compare ${arrow}</button></form>
- ${d.demo ? '<button id="example" class="text-btn">Try a sample opponent</button>' : ''}`,
+ ${d.demo ? '<button id="example" class="text-btn">Try a demo matchup</button>' : ''}`,
   )
   if (d.demo)
     $('example').onclick = () => {
@@ -458,7 +458,11 @@ function contest(d, provided = '') {
     }
     const svg = matchup(d, result)
     show(
-      'Head to head',
+      result.difference === 0
+        ? 'A photo finish.'
+        : result.difference === 1
+          ? 'One apart!'
+          : 'Head to head',
       `<div id="duel">${svg}</div>
    <p class="note">Based on self-reported totals.${result.other.partial || d.partial ? ' At least one history is partial.' : ''}</p>
    <button class="btn primary full" id="opponent">${down} Save matchup</button><button id="again" class="text-btn">Compare another card</button>`,
@@ -508,8 +512,8 @@ async function report(input, isDemo, initialStory = false, initialMode = 0) {
     scene,
     theme,
     load = 0,
-    captionText = '',
-    captionDraft,
+    captionIndex = 0,
+    captionDrafts,
     muted = false
   const cache = new Map()
   el.innerHTML = `<section class="recap">
@@ -571,8 +575,7 @@ async function report(input, isDemo, initialStory = false, initialMode = 0) {
     controller = null
     scene = null
     theme = data.theme
-    captionText = caption(data, isDemo)
-    captionDraft = captionText
+    captionDrafts = [caption(data, isDemo), caption(data, isDemo, true)]
     const card = el.querySelector('.finished')
     card.innerHTML = poster(data, theme)
     if (motion)
@@ -587,9 +590,9 @@ async function report(input, isDemo, initialStory = false, initialMode = 0) {
       .map((m) => `<option value="${m}">${metrics[m][0]}</option>`)
       .join('')}</select>
      <button id="challenge-code" title="Copy challenge code">${code(data)} ${copy}</button></div>
-    <p>Send this code to a friend. They can enter it in Compare cards.</p>`
-        : `<p>${data.mode === 0 ? 'Show what you built and the habits behind it.' : 'Share your AI debates, tiny edits and creative differences.'}</p>`) +
-      `<button id="personalize">${pencil} ${data.mode ? 'Personalize' : 'Add your handle & proudest build'}</button>`
+    <p>Pick a stat. Send the code. Ask a friend to open Compare cards and send the result back.</p>`
+        : `<p>${data.mode === 0 ? (data.win ? 'Your build gets the first slide. Give it a quick read before you share.' : 'Add a line about what you built and who uses it.') : 'For everyone who’s ever asked AI to undo its own fix.'}</p>`) +
+      `<button id="personalize">${pencil} ${data.mode ? 'Personalize' : 'Add your proudest build'}</button>`
     $('personalize').onclick = () => personalize(data, update)
     if (data.mode === 2) {
       $('metric').value = pick(data)
@@ -641,7 +644,7 @@ async function report(input, isDemo, initialStory = false, initialMode = 0) {
     try {
       if (!file) {
         show(
-          'Making your ' + label + '…',
+          type === 'video' ? 'Putting your story together…' : 'Making your ' + label + '…',
           `<p>${type === 'video' ? storySeconds + ' seconds · 9:16 · ' + (music ? 'Music on' : 'Muted') : type === 'poster' ? 'Full-resolution PNG' : durations.length + ' numbered PNG slides'}</p>
        <progress id="progress" max="100" value="0"></progress><p id="percent" role="status">Starting…</p>
        <button id="cancel" class="btn secondary full">Cancel</button>`,
@@ -682,7 +685,11 @@ async function report(input, isDemo, initialStory = false, initialMode = 0) {
         )
         $('send').onclick = async () => {
           try {
-            await navigator.share({ files: [file], title: 'Vibe Wrapped', text: captionDraft })
+            await navigator.share({
+              files: [file],
+              title: 'Vibe Wrapped',
+              text: captionDrafts[captionIndex],
+            })
             modal.close()
           } catch (e) {
             if (e.name !== 'AbortError') $('keep').click()
@@ -718,7 +725,13 @@ async function report(input, isDemo, initialStory = false, initialMode = 0) {
     const native = navigator.share && navigator.canShare
     show(
       'Share your Wrapped',
-      `<p>Edit the caption, then choose what to share.</p>
+      `<p>${data.mode === 2 ? 'Send your code to the friend most likely to demand a rematch.' : data.mode === 1 ? 'How much does the group chat need to know? Edit either caption.' : 'Which part are you proudest of? Put it in the first line.'}</p>
+   <div class="caption-options">
+    <div class="switcher" role="group" aria-label="Caption length">
+      <button>Full story</button><button>Quick post</button>
+    </div>
+    <span id="length" aria-label="Character count"></span>
+   </div>
    <textarea id="caption" aria-label="Social caption" rows="7"></textarea>
    <button id="copy" class="btn primary full">${copy} Copy caption</button>
    <div class="formats">
@@ -730,14 +743,26 @@ async function report(input, isDemo, initialStory = false, initialMode = 0) {
     }
     <button id="posterChoice">${down} ${native ? 'Share' : 'Save'} card <small>PNG</small></button></div>`,
     )
-    $('caption').value = captionDraft
-    $('caption').oninput = (e) => {
-      captionDraft = e.target.value
+    const choices = document.querySelectorAll('.caption-options button')
+    const countCharacters = () => {
+      $('length').textContent = [...$('caption').value].length + ' chars'
       $('copy').textContent = 'Copy caption'
+    }
+    function pickCaption(index) {
+      captionIndex = index
+      choices.forEach((button, i) => button.setAttribute('aria-pressed', index === i))
+      $('caption').value = captionDrafts[index]
+      countCharacters()
+    }
+    choices.forEach((button, i) => (button.onclick = () => pickCaption(i)))
+    pickCaption(captionIndex)
+    $('caption').oninput = (e) => {
+      captionDrafts[captionIndex] = e.target.value
+      countCharacters()
     }
     $('copy').onclick = async () => {
       try {
-        await navigator.clipboard.writeText(captionDraft)
+        await navigator.clipboard.writeText(captionDrafts[captionIndex])
         $('copy').textContent = 'Caption copied ✓'
       } catch {
         $('caption').select()
