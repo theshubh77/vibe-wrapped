@@ -101,9 +101,7 @@
       </section>
       <section class="gallery" aria-label="Sample character cards">
         <div id="stack">
-          <div class="back"></div>
-          <div class="back"></div>
-          <div id="sample" aria-live="polite"></div>
+          <div class="pile" aria-hidden="true"></div>
           <button class="open-story" aria-label="Open sample card"></button>
           <span class="spark one"></span><span class="spark two"></span><span class="spark three"></span>
         </div>
@@ -111,7 +109,7 @@
           <button id="prev" aria-label="Previous card">
             <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
           </button>
-          <span id="page"></span>
+          <span id="page" role="status" aria-live="polite" aria-atomic="true"></span>
           <button id="next" aria-label="Next card">
             <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
           </button>

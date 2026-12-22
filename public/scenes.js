@@ -1,4 +1,4 @@
-import { portraits } from './pixels.js'
+import { strips, frameCount } from './sprites.js'
 import { repository, qrRows } from './repository.js'
 import {
   cast,
@@ -320,7 +320,7 @@ export async function prepare(d) {
     ink,
   ])
   const character = new Image()
-  character.src = portraits[d.persona]
+  character.src = strips[d.persona]
   await Promise.all([
     character.decode(),
     document.fonts.load('900 64px Tight'),
@@ -497,13 +497,8 @@ export function draw(ctx, scene, index, t) {
       }
     } else {
       panel(21, 251, 314, 206, ink)
-      ctx.drawImage(character, 24, 254, 308, 200)
-      if (((t > 1.2 && t < 1.36) || (t > 3.45 && t < 3.58)) && d.persona === 3) {
-        for (const x of [66, 90]) {
-          box(24 + (x - 6) * 1.925, 330, 24, 32, '#302956')
-          box(24 + (x - 5) * 1.925, 348, 20, 5, ink)
-        }
-      }
+      const pose = Math.floor(t * 8) % frameCount
+      ctx.drawImage(character, pose * 160, 0, 160, 104, 24, 254, 308, 200)
       for (let i = 0; i < 4; i++) shine([96, 279, 233, 45][i], 268 + [0, 31, 7, 54][i], 1)
       if (index === 5) {
         for (let i = 0; i < 23; i++) {

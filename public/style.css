@@ -323,8 +323,7 @@ h1 span {
   user-select: none;
   margin-left: 1%;
 }
-.back,
-#sample,
+.deck-card,
 .open-story,
 .finished {
   position: absolute;
@@ -334,21 +333,72 @@ h1 span {
   box-shadow: 5px 6px 0 var(--text);
   overflow: hidden;
 }
-.back {
-  transform: rotate(-12deg) translate(-7%, 0.5%);
+.pile {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: perspective(1050px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 230ms ease-out;
+}
+.deck-card {
+  background: var(--paper);
   box-shadow: 2px 4px var(--text);
 }
-.back + .back {
-  transform: rotate(-4deg) translate(-3%, 0);
+#sample {
+  box-shadow: 5px 6px var(--text);
 }
-#sample,
+#sample::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(111deg, transparent 39%, #ffffff42 48%, #fff2 52%, transparent 61%)
+    var(--shine, 50%) center / 205% 100%;
+  opacity: 0;
+  transition: opacity 0.28s;
+}
 .open-story {
+  z-index: 1;
   transform: rotate(5deg);
-  transition: transform 0.4s cubic-bezier(0.2, 1.4, 0.35, 1);
-}
-.open-story {
   border: 0;
   box-shadow: none;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+}
+.open-story:active {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stack.live .pile {
+    animation: hover-deck 5.8s ease-in-out infinite;
+  }
+  #stack.live .spark svg {
+    animation: star-pulse 3.2s ease-in-out infinite;
+  }
+  #stack.live .two svg {
+    animation-delay: -1.1s;
+  }
+  #stack.live .three svg {
+    animation-delay: -2s;
+  }
+}
+@keyframes hover-deck {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -1.35%;
+  }
+}
+@keyframes star-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: translateY(-5%) scale(0.75) rotate(11deg);
+  }
 }
 #stack > .spark {
   position: absolute;
@@ -381,6 +431,7 @@ h1 span {
   font-size: 16px;
 }
 .pager button {
+  touch-action: manipulation;
   width: 42px;
   height: 42px;
   border-radius: 50%;
@@ -392,12 +443,9 @@ h1 span {
   font-size: inherit;
   color: #797784;
 }
-@media (hover: hover) {
-  #stack:hover #sample {
-    transform: rotate(3deg) translateY(-7px);
-  }
-  #stack:hover .one {
-    transform: scale(1.13);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #stack:hover #sample::after {
+    opacity: 0.65;
   }
 }
 #preview {
@@ -941,8 +989,7 @@ h1 span {
   .pager {
     margin-top: 43px;
   }
-  .back,
-  #sample {
+  .deck-card {
     border-width: 2px;
     box-shadow: 3px 4px var(--text);
   }

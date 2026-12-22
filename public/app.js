@@ -23,6 +23,7 @@ import { portraits } from './pixels.js'
 import { prepare } from './scenes.js'
 import { durations, storySeconds } from './timeline.js'
 import { mountPlayer } from './player.js'
+import { mountDeck } from './deck.js'
 const $ = (id) => document.getElementById(id)
 const year = new Date().getFullYear()
 const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -40,42 +41,12 @@ const copy = icon('<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15
 const pencil = icon('<path d="M4 16 17 3l4 4-13 13-5 1 1-5ZM14 6l4 4"/>')
 const modal = $('modal')
 const names = { claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini CLI' }
-let current = 0,
-  controller,
+let controller,
   job,
   rev = 0,
   pendingCode = ''
 document.querySelectorAll('.spark').forEach((el) => (el.innerHTML = glyph(star)))
-function turn(index, animate = true) {
-  current = (index + order.length) % order.length
-  const data = sampleData[order[current]]
-  $('sample').innerHTML = poster(data)
-  $('page').innerHTML = '0' + (current + 1) + '<small> / 08</small>'
-  document.querySelectorAll('.back').forEach((el, i) => {
-    const other = sampleData[order[(current + 2 - i) % 8]]
-    el.innerHTML = poster(other)
-    el.setAttribute('aria-hidden', 'true')
-  })
-  if (animate && motion)
-    $('sample').animate(
-      [{ transform: 'rotate(-6deg) translate(-3%,-4%)' }, { transform: 'rotate(5deg)' }],
-      { duration: 370, easing: 'ease-out' },
-    )
-}
-turn(0, false)
-$('prev').onclick = () => turn(current - 1)
-$('next').onclick = () => turn(current + 1)
-let startX
-$('stack').onpointerdown = (e) => {
-  startX = e.clientX
-}
-$('stack').onpointerup = (e) => {
-  if (Math.abs(e.clientX - startX) > 40) turn(current + Math.sign(startX - e.clientX))
-}
-$('stack').onpointercancel = () => (startX = undefined)
-document.querySelector('.open-story').onclick = (e) => {
-  if (!e.detail || Math.abs(startX - e.clientX) < 12) demo()
-}
+const deck = mountDeck(() => demo())
 document.querySelector('.rail').innerHTML = order
   .map(
     (i) =>
@@ -85,12 +56,12 @@ document.querySelector('.rail').innerHTML = order
 document.querySelectorAll('.rail button').forEach(
   (b, i) =>
     (b.onclick = () => {
-      turn(i)
+      deck.select(i)
       demo()
     }),
 )
 function demo(story = false, mode = 0) {
-  report({ ...sampleData[order[current]], demo: true }, true, story, mode)
+  report({ ...sampleData[order[deck.current]], demo: true }, true, story, mode)
 }
 document.querySelectorAll('.mode-demos button').forEach((button, i) => {
   button.insertAdjacentHTML('beforeend', arrow)
@@ -645,7 +616,7 @@ async function report(input, isDemo, initialStory = false, initialMode = 0) {
       if (!file) {
         show(
           type === 'video' ? 'Putting your story together…' : 'Making your ' + label + '…',
-          `<p>${type === 'video' ? storySeconds + ' seconds · 9:16 · ' + (music ? 'Music on' : 'Muted') : type === 'poster' ? 'Full-resolution PNG' : durations.length + ' numbered PNG slides'}</p>
+          `<p>${type === 'video' ? storySeconds + ' seconds · 9:16 · ' + (music ? '8-bit music' : 'Muted') : type === 'poster' ? 'Full-resolution PNG' : durations.length + ' numbered PNG slides'}</p>
        <progress id="progress" max="100" value="0"></progress><p id="percent" role="status">Starting…</p>
        <button id="cancel" class="btn secondary full">Cancel</button>`,
         )
@@ -737,7 +708,7 @@ async function report(input, isDemo, initialStory = false, initialMode = 0) {
    <div class="formats">
     ${
       scene
-        ? `<button id="videoChoice">${play} ${native ? 'Share' : 'Save'} video <small>9:16 · ${storySeconds}s · ${controller.sound ? 'Music on' : 'Muted'}</small></button>
+        ? `<button id="videoChoice">${play} ${native ? 'Share' : 'Save'} video <small>9:16 · ${storySeconds}s · ${controller.sound ? '8-bit music' : 'Muted'}</small></button>
     <button id="slidesChoice">${picture} Save carousel <small>${durations.length} PNGs · ZIP</small></button>`
         : ''
     }

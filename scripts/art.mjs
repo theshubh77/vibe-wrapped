@@ -27,7 +27,13 @@ function mix(a, b, d) {
     )
     .join('')
 }
-function sprite(id) {
+// The still used by PNG/SVG exports stays independent of the running animation.
+const frameCount = 24
+function sprite(id, frame = null) {
+  const live = frame !== null
+  const phase = (frame / frameCount) * 2 * Math.PI
+  const wave = (offset = 0) => Math.sin(phase + offset)
+  let offsetY = 0
   const [sky, horizon, light, city, fur, shade, hi, accent, deep, eyes] = themes[id]
   const pixels = Array(W * H)
   let seed = 23 + 31 * id
@@ -36,6 +42,7 @@ function sprite(id) {
     return Math.floor((seed * n) / 2147483647)
   }
   const put = (x, y, c) => {
+    y += offsetY
     if (x >= 0 && x < W && y >= 0 && y < H) pixels[x + y * W] = c
   }
   function box(x, y, w, h, c) {
@@ -115,10 +122,12 @@ function sprite(id) {
     [48, 39, 2],
     [142, 9, 2],
   ])
-    star(x, y, r, cream)
-  if (night) {
-    path([149, 3, 132, 12], horizon)
-    star(132, 12, 2, white)
+    star(x, y, live ? Math.max(1, Math.round(r + 1.6 * wave(x))) : r, cream)
+  if (night && (!live || frame < 9)) {
+    const x = live ? 154 - frame * 5 : 132
+    const y = live ? 4 + frame * 2 : 12
+    path([x + 17, y - 9, x, y], horizon)
+    star(x, y, 2, white)
   }
   for (let i = 0; i < 3; i++) {
     let x = -4
@@ -156,6 +165,8 @@ function sprite(id) {
   ellipse(76, 68, 23, 13, deep)
   box(66, 79, 2, 10, cream)
   box(81, 79, 2, 10, cream)
+  // The head nods twice per phrase. Keep the desk and torso rooted.
+  if (live) offsetY = Math.round(1 + Math.sin(phase * 2))
   // headphone arch
   rounded(39, 8, 72, 56, 26, ink)
   rounded(41, 10, 68, 52, 24, accent)
@@ -190,7 +201,7 @@ function sprite(id) {
   if (id === 2) {
     box(74, 8, 4, 17, ink)
     ellipse(76, 7, 5, 5, ink)
-    ellipse(76, 6, 3, 3, accent)
+    ellipse(76, 6, 3, 3, live && frame % 8 < 2 ? light : accent)
   }
   const robot = id === 2
   rounded(43, 19, 66, 54, robot ? 12 : 23, ink)
@@ -219,7 +230,7 @@ function sprite(id) {
     rounded(cx - 5, 39, 9, 18, 4, hi)
     rounded(cx - 5, 41, 10, 17, 4, deep)
     box(cx - 2, 45, 4, 9, accent)
-    box(cx - 1, 46, 2, 5, white)
+    box(cx - 1, 46, 2, live ? 4 + Math.round(2 * Math.sin(phase * 6)) : 5, white)
   }
   // eyes and cheeks
   for (const [cx, s] of [
@@ -227,7 +238,9 @@ function sprite(id) {
     [90, 1],
   ]) {
     if (id === 5) ellipse(cx, 48, 9, 10, '775048')
-    if ([3, 6, 2].includes(id)) {
+    if (frame === 10 || (frame === 21 && id === 2)) {
+      path([cx - 4, 48, cx, 49, cx + 4, 48], robot || id === 6 ? eyes : ink, 2)
+    } else if ([3, 6, 2].includes(id)) {
       rounded(cx - 5, 40, 11, 16, 3, ink)
       rounded(cx - 4, 41, 9, 13, 2, eyes)
       if (!robot) {
@@ -236,7 +249,8 @@ function sprite(id) {
       }
       box(cx - 3, 42, 3, 3, white)
       box(cx + 2, 50, 2, 2, white)
-    } else if (id === 1) path([cx - 4, 45, cx, 48, cx + 4, 45], ink, 2)
+    } else if (id === 1 && (!live || frame < 12 || frame >= 19))
+      path([cx - 4, 45, cx, 48, cx + 4, 45], ink, 2)
     else {
       rounded(cx - 4, 40, 9, 14, 4, ink)
       box(cx - 2, 42, 3, 4, white)
@@ -259,6 +273,7 @@ function sprite(id) {
     path([77, 57, 80, 60, 83, 58], ink, 2)
   }
   if (id === 6) path([53, 33, 59, 29, 65, 29, 73, 34, 82, 34, 90, 29, 98, 29, 102, 33], shade, 2)
+  offsetY = 0
   // Desk plant
   for (const [x, y] of [
     [133, 60],
@@ -294,29 +309,44 @@ function sprite(id) {
     put(x, y + 5, c)
   }
   heart(25, 83, 'f35675')
-  path([22, 72, 20, 69, 23, 65, 22, 62], cream, 2)
-  path([28, 73, 29, 71, 27, 68], cream)
+  if (live) {
+    for (let i = 0; i < 2; i++) {
+      const height = (frame + 6 * i) % 12
+      for (let j = 0; j < 8; j++) {
+        const x = Math.round(22 + i * 6 + 1.7 * Math.sin((j + height) * 0.7 + phase * 3))
+        const y = 75 - height - j
+        if (y < 75)
+          box(x, y, i ? 1 : 2, 1, mix(pixels[y * W + x], cream, Math.min(1, (12 - height) * 0.16)))
+      }
+    }
+  } else {
+    path([22, 72, 20, 69, 23, 65, 22, 62], cream, 2)
+    path([28, 73, 29, 71, 27, 68], cream)
+  }
   // keyboard, paws and open laptop
   rounded(49, 88, 79, 11, 3, ink)
   box(52, 90, 73, 6, 'c2adfa')
   box(53, 94, 72, 2, '7668af')
   for (let i = 0; i < 8; i++) box(56 + i * 4, 90, 3, 2, shade)
+  if (live) offsetY = [0, -1, 1, -1, 0, 1, -2, 1, 0, 0, -1, 1][frame % 12]
   rounded(42, 77, 21, 15, 6, ink)
   rounded(44, 79, 17, 11, 5, accent)
   box(46, 82, 2, 4, hi)
+  if (live) offsetY *= 2
   rounded(52, 81, 20, 13, 6, ink)
   rounded(54, 83, 16, 9, 4, fur)
   box(57, 84, 8, 2, hi)
   for (let x of [60, 65]) box(x, 89, 1, 3, shade)
+  offsetY = 0
   poly([76, 97, 85, 64, 88, 62, 136, 62, 139, 65, 130, 97], ink)
   poly([79, 94, 87, 65, 136, 65, 128, 94], 'dedaff')
   poly([80, 94, 88, 67, 135, 67, 127, 94], '8f86cf')
   poly([80, 94, 88, 67, 127, 67, 92, 94], 'aba5e8')
   path([130, 69, 124, 91], '756bb6', 2)
   heart(107, 78, ink)
-  heart(107, 77, cream)
-  star(120, 54, 4, cream)
-  star(33, 56, 3, light)
+  heart(107, 77, live && frame % 12 < 3 ? 'ffadcb' : cream)
+  star(120, 54, live ? 3 + Math.round(2 * wave()) : 4, cream)
+  star(33, 56, live ? 3 - Math.round(2 * wave()) : 3, light)
   return pixels
 }
 function int(n) {
@@ -333,14 +363,14 @@ function chunk(name, buf) {
   }
   return Buffer.concat([int(buf.length), data, int(~crc)])
 }
-function png(pix) {
-  const raw = Buffer.alloc(H * (1 + W * 3))
-  pix.forEach((c, i) => raw.writeUIntBE(parseInt(c, 16), i * 3 + Math.floor(i / W) + 1, 3))
+function png(pix, width = W) {
+  const raw = Buffer.alloc(H * (1 + width * 3))
+  pix.forEach((c, i) => raw.writeUIntBE(parseInt(c, 16), i * 3 + Math.floor(i / width) + 1, 3))
   return (
     'data:image/png;base64,' +
     Buffer.concat([
       Buffer.from('89504e470d0a1a0a', 'hex'),
-      chunk('IHDR', Buffer.concat([int(W), int(H), Buffer.from([8, 2, 0, 0, 0])])),
+      chunk('IHDR', Buffer.concat([int(width), int(H), Buffer.from([8, 2, 0, 0, 0])])),
       chunk('IDAT', deflateSync(raw, { level: 9 })),
       chunk('IEND', Buffer.alloc(0)),
     ]).toString('base64')
@@ -350,4 +380,19 @@ const portraits = themes.map((_, id) => png(sprite(id)))
 writeFileSync(
   new URL('../public/pixels.js', import.meta.url),
   '// Generated by scripts/art.mjs\nexport const portraits = ' + JSON.stringify(portraits) + '\n',
+)
+// Arrange frames horizontally so neighboring scanlines share the same background.
+const strips = themes.map((_, id) => {
+  const poses = Array.from({ length: frameCount }, (_, f) => sprite(id, f))
+  const pix = []
+  for (let y = 0; y < H; y++) for (const pose of poses) pix.push(...pose.slice(y * W, (y + 1) * W))
+  return png(pix, W * frameCount)
+})
+writeFileSync(
+  new URL('../public/sprites.js', import.meta.url),
+  '// Generated by scripts/art.mjs\nexport const frameCount = ' +
+    frameCount +
+    '\nexport const strips = ' +
+    JSON.stringify(strips) +
+    '\n',
 )

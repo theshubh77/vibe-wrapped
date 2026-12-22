@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { chapters, caption } from '../public/scenes.js'
 import { durations, starts, slideAt, storySeconds } from '../public/timeline.js'
 import { soundtrack, rate } from '../public/music.js'
+import { frameCount, strips } from '../public/sprites.js'
 import { titles } from '../public/poster.js'
 const data = {
   year: 2025,
@@ -80,10 +81,21 @@ test('Six four-second scenes lead into six seconds to scan the code', () => {
   assert.equal(slideAt(28), 6)
   assert.equal(slideAt(storySeconds), 6)
 })
-test('The soundtrack covers the full seven-scene reel with non-silent, bounded samples', () => {
+test('Every character has a full strip of 160 × 104 animation frames', () => {
+  assert.equal(strips.length, titles.length)
+  assert.ok(frameCount > 1)
+  for (const strip of strips) {
+    const png = Buffer.from(strip.split(',')[1], 'base64')
+    assert.equal(png.readUInt32BE(16), 160 * frameCount)
+    assert.equal(png.readUInt32BE(20), 104)
+  }
+})
+
+test('The 8-bit soundtrack covers all seven scenes and ends on silence', () => {
   const track = soundtrack()
   assert.equal(track.length, storySeconds * rate)
-  assert.ok(track.every((sample) => Math.abs(sample) < 1))
+  assert.ok(track.every((sample) => Math.abs(sample) < 1 && Number.isInteger(sample * 128)))
+  assert.ok(track.subarray(-rate / 10).every((sample) => sample === 0))
   for (let i = 0; i < durations.length; i++) {
     const part = track.subarray(rate * starts[i], rate * (starts[i] + durations[i]))
     assert.ok(part.some((sample) => Math.abs(sample) > 0.15))

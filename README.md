@@ -8,6 +8,8 @@ Vibe Wrapped turns your AI coding chats into one of eight collectible cards and 
 
 **Before you start, guess your busiest coding hour.** See if you’re off by an hour or an entire sleep schedule.
 
+On the landing page, swipe or drag the deck to meet all eight characters. You can also use the arrow buttons or the left and right keys while the deck has focus. Tap a card to open its demo. The deck respects your device’s reduced motion setting.
+
 ## Get your card with one prompt
 
 ### 1. Clone the repo
@@ -79,7 +81,7 @@ A code like `VW-4S-38` represents The Night Owl and a 38-day streak. It carries 
 Swipe sideways, tap the edges or use the arrow keys to move through the story. Tap the center to pause or resume. With reduced motion enabled, playback starts paused.
 
 - **Save card** downloads a 1200 × 1500 PNG.
-- **Save video** renders a 30-second vertical video at 720 × 1280. The speaker toggle controls the music in the export. Keep the tab open while it renders. The app uses MP4 with H.264 and AAC when supported and may fall back to real-time capture or WebM.
+- **Save video** renders a 30-second vertical video at 720 × 1280. An original 8-bit soundtrack plays through the reveal and final slide. It’s included by default. Tap the speaker in the story before exporting if you want a silent video. Keep the tab open while it renders. The app uses MP4 with H.264 and AAC when supported and may fall back to real-time capture or WebM.
 - **Share → Save carousel** saves seven numbered 1080 × 1920 PNGs in a ZIP. Unzip and select the images in order for a swipeable post.
 - **Share** writes two captions in your character’s voice. Pick **Quick post** for a short hook or **Full story** for the numbers behind it. You can edit both drafts independently and copy either. Supported devices can open the system share sheet. Nothing posts automatically.
 
@@ -148,7 +150,7 @@ The server binds to loopback. Fonts, illustrations, audio and export tools run l
 
 Run `npm test` with synthetic histories. The local scanner lives in `lib/history.mjs` and `lib/metrics.mjs`. Character rules, challenges and captions are in `public/profile.js`. The browser and CLI share `public/poster.js`. Playback and exports share the timeline in `public/scenes.js` and soundtrack in `public/music.js`.
 
-Run `node scripts/art.mjs` to regenerate `public/pixels.js` from the drawing code. DM Sans, Inter Tight and Silkscreen ship with their licenses in `public/fonts`.
+Run `node scripts/art.mjs` to regenerate the portraits in `public/pixels.js` and the animation frames in `public/sprites.js`. DM Sans, Inter Tight and Silkscreen ship with their licenses in `public/fonts`.
 
 ### Bundled media libraries
 
