@@ -64,7 +64,7 @@ export const order = [3, 0, 1, 4, 2, 7, 6, 5]
 export const fmt = (n) => n.toLocaleString('en')
 export const compact = (n) =>
   new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n)
-export const clock = (h) => (h == null ? '—' : (h % 12 || 12) + (h >= 12 ? ' PM' : ' AM'))
+export const clock = (h) => (h == null ? '-' : (h % 12 || 12) + (h >= 12 ? ' PM' : ' AM'))
 export function duration(seconds) {
   if (seconds == null) return 'N/A'
   const m = Math.round(seconds / 60)
@@ -404,7 +404,7 @@ export function caption(d, demo = false, short = false) {
     const lines = d.mode === 1 ? roastStats(d) : highlights(d)
     if (!short && d.mode !== 1 && d.first100Corrections != null)
       lines.push(
-        'First 100 prompts vs. latest 100 — ' +
+        'First 100 prompts vs. latest 100: ' +
           d.first100Corrections +
           ' → ' +
           d.last100Corrections +

@@ -365,7 +365,7 @@ function breakdown(d) {
   show(
     'Why this card?',
     `<p>${why(d)}</p><p>${cast[d.persona][3]}</p>
- <div class="breakdown">${rows.map(([key, value]) => `<div><span>${key}</span><b>${value ?? '—'}</b></div>`).join('')}</div>
+ <div class="breakdown">${rows.map(([key, value]) => `<div><span>${key}</span><b>${value ?? '-'}</b></div>`).join('')}</div>
  <p>${scope(d)} · Dashes mean unavailable. ${d.measured != null ? 'Usage totals cover ' + d.measured + ' of ' + d.tiny + ' tiny fixes.' : ''} Time and intent are estimates. Wins depend on evidence in the history.</p>
  <button id="got" class="btn primary full">Done</button>`,
   )
