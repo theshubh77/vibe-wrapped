@@ -7,56 +7,56 @@ export const cast = [
     '#ffafd0',
     'I can hear a pixel out of place.',
     'At least 16% of your prompts asked for small edits.',
-    'You notice the two pixels everyone else has learned to live with.',
+    'You notice the two pixels everyone else has made peace with.',
   ],
   [
     'The Builder',
     '#82e4bd',
-    'I turn “someone should” into “try this.”',
+    'I turn “someone should” into a localhost link.',
     'You get The Builder when no other card’s rule fits.',
-    'You like an idea best when you can click on it.',
+    'Your favorite stage of an idea is already having a URL.',
   ],
   [
     'The Debugger',
     '#a4caff',
-    'I’m the reason it works on your machine.',
+    'I’m the reason it works outside the demo.',
     'At least one in five prompts corrected an AI answer.',
-    'Your AI calls it done. You try the one input it forgot.',
+    'Your AI says “fixed.” You test the one button it forgot existed.',
   ],
   [
     'The Night Owl',
     '#bb9bff',
     '“One last fix” is my bedtime story.',
     'With at least ten prompts, your busiest hour is between 10 PM and 4 AM.',
-    'The group chat goes quiet. Your coding chat picks up.',
+    'The group chat goes quiet. Your terminal starts talking.',
   ],
   [
     'The Explorer',
     '#ffa97d',
     'My side projects have side projects.',
     'You worked on at least ten projects.',
-    'Some people keep a list of ideas. You give each one a folder.',
+    'Other people keep a notes app. You keep a graveyard of great folders.',
   ],
   [
     'The Regular',
     '#87e4d7',
     'My most reliable dependency is me.',
     'You coded with AI at least 14 days in a row.',
-    'You came back on the boring days, too. That’s the hard part.',
+    'You showed up on the unglamorous Tuesdays too. Respect.',
   ],
   [
     'The Gatekeeper',
     '#ffbd68',
     'I can spot a refactor in a typo fix.',
     'At least one in ten prompts asked AI to leave other code alone.',
-    'You know how quickly “fix the typo” can become “migrate the database.”',
+    'You know how fast “fix the comma” turns into “rewrite the backend.”',
   ],
   [
     'The Early Bird',
     '#9fcbff',
     'First coffee. Second commit.',
     'With at least ten prompts, your busiest hour is between 5 AM and 8 AM.',
-    'You’re already debugging when the first alarm goes off.',
+    'Most people hit snooze. You hit Enter.',
   ],
 ]
 export const titles = cast.map((c) => c[0])
@@ -246,13 +246,13 @@ const roasts = [
   'My MVP has a director’s cut.',
   'I got a second opinion. From the same AI.',
   'I moved sleep to the backlog.',
-  'My backlog has a waiting list.',
-  'Apparently this is my daily crossword.',
+  'I buy domains faster than groceries.',
+  'Streak safe. Social life pending.',
   'My one-line fix now has terms of service.',
   'I open the terminal before both eyes.',
 ]
 export function roast(d) {
-  if (d.prompts < 10 && d.persona === 1) return 'We’re still in the talking stage.'
+  if (d.prompts < 10 && d.persona === 1) return 'Still in the “just asking” phase.'
   return roasts[d.persona]
 }
 const units = {
@@ -328,8 +328,8 @@ export const invitation = [
   'What’s the smallest detail you’ve spent an hour fixing?',
   'What did you build that you still use every day?',
   'What’s the weirdest thing that fixed a bug for you?',
-  'What time does “one last fix” usually end for you?',
-  'Which side project deserves a second chance?',
+  'What time does “one last fix” actually end for you?',
+  'Which abandoned folder on your laptop deserves a comeback?',
   'What keeps you coming back on day two?',
   'What do you say to stop a one-line fix becoming a rewrite?',
   'What comes first for you, coffee or code?',
@@ -339,10 +339,10 @@ const roastInvites = [
   'What did you sneak into your “minimum” viable product?',
   'What’s your polite version of “try again”?',
   'What’s the latest you’ve stayed up for a “quick fix”?',
-  'How many unfinished repos do you have open?',
+  'How many half-finished repos think you’re coming back?',
   'What’s your longest streak?',
-  'What did AI rewrite when you asked for a typo fix?',
-  'How early is too early to debug?',
+  'What got rewritten the last time you asked for a typo fix?',
+  'How early is too early to trust a force push?',
 ]
 export function question(d) {
   if (d.mode === 1) return roastInvites[d.persona]

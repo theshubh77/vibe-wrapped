@@ -42,7 +42,7 @@ export function chapters(d) {
         metric === 'S' ? 'My longest streak' : 'My score to beat',
         fmt(score),
         scoreUnit(metric, score),
-        'Think you’ve got me? My challenge code is on slide six.',
+        'Think you’ve got me? Slide six has the receipt.',
       ]
     : [
         d.mode === 1
@@ -54,9 +54,9 @@ export function chapters(d) {
         (d.prompts === 1 ? 'prompt' : 'prompts') + ' in ' + count(d.sessions, 'session'),
         win ||
           (d.prompts < 10
-            ? 'We’re still in the talking stage.'
+            ? 'Still in the “just asking a question” phase.'
             : d.mode === 1
-              ? 'I may have had a few follow-ups.'
+              ? 'Narrator: it was never just one question.'
               : next),
       ]
   const rhythm = [
@@ -64,20 +64,20 @@ export function chapters(d) {
     peak == null ? 'N/A' : clock(peak),
     days || count(d.sessions, 'session'),
     peak == null
-      ? 'My timestamps have gone into witness protection.'
+      ? 'My timestamps entered witness protection.'
       : dark
         ? peak < 5
-          ? 'It counts as tomorrow if I haven’t slept yet, right?'
-          : 'I closed the laptop. Then I thought of a better way.'
+          ? 'Counts as tomorrow if I never closed the laptop, right?'
+          : 'I said goodnight. Then I spotted one more bug.'
         : peak < 9
-          ? 'Some people wake up and check the news. I check the logs.'
+          ? 'Some people check the news. I check the stack trace.'
           : peak < 12
-            ? 'A quiet morning, a fresh tab, and one suspicious warning.'
+            ? 'Fresh coffee, open tab, one suspicious warning.'
             : peak < 15
-              ? 'I went in for a sandwich and came out with a stack trace.'
+              ? 'Came in for a quick edit. Left after lunch.'
               : peak < 18
-                ? 'Apparently I hit my stride just as the coffee wears off.'
-                : 'Dinner can wait. I think I know what’s wrong.',
+                ? 'Right as the coffee wears off, the ideas clock in.'
+                : 'Dinner can wait. I just had a terrible genius idea.',
   ]
   if (peak == null && d.streak) {
     rhythm[0] = 'My longest streak'
@@ -86,7 +86,7 @@ export function chapters(d) {
     rhythm[3] =
       d.streak === 1
         ? 'All streaks start here.'
-        : 'I kept a promise to myself, one small change at a time.'
+        : 'Kept showing up, one “quick tweak” at a time.'
   }
   const meetings = Math.floor(d.seconds / 1800)
   const battle =
@@ -96,18 +96,18 @@ export function chapters(d) {
           fmt(d.bugsFixed),
           d.bugsFixed === 1 ? 'confirmed bug' : 'confirmed bugs',
           d.bugsFixed === 1
-            ? 'One less way to ruin someone’s afternoon.'
-            : 'A moment of silence for the bugs you’ll never meet.',
+            ? 'One less bug waiting to ambush a Friday.'
+            : 'A moment of silence for the bugs that never shipped.',
         ]
       : [
           pushback ? 'I spent an estimated' : 'I pushed back',
           pushback ? duration(d.seconds) : fmt(d.corrections) + '×',
           pushback ? 'arguing with AI' : 'on AI answers',
           !d.corrections
-            ? 'No corrections on record. My undo key can relax.'
+            ? 'Zero corrections on record. Even my undo key is bored.'
             : meetings >= 2
               ? 'Enough for ' + fmt(meetings) + ' half-hour meetings. With a text box.'
-              : percent(d.corrections, d.prompts) + ' of my prompts boiled down to “try again.”',
+              : percent(d.corrections, d.prompts) + ' of my prompts boiled down to “try that again.”',
         ]
   const partialTokens = d.measured > 0 && d.measured < d.tiny
   const average = d.measured ? Math.round(d.tokens / d.measured) : 0
@@ -117,7 +117,7 @@ export function chapters(d) {
           'From “what if” to “try it”',
           fmt(d.features),
           scoreUnit('F', d.features),
-          'My favorite part is texting someone “refresh the page.”',
+          'Peak joy: texting someone “refresh the page.”',
         ]
       : [
           d.tokens == null ? 'My token bill' : 'My “quick fixes” cost',
@@ -129,13 +129,13 @@ export function chapters(d) {
             scoreUnit('T', d.tiny) +
             (partialTokens ? '*' : ''),
           d.tokens == null
-            ? 'No usage data. The button pleads the Fifth.'
+            ? 'No usage logs. My button pleads the Fifth.'
             : partialTokens
-              ? '*Only ' + fmt(d.measured) + ' of ' + fmt(d.tiny) + ' edits had token counts.'
+              ? '*Only ' + fmt(d.measured) + ' of ' + fmt(d.tiny) + ' edits had receipts.'
               : average && d.tiny > 1
-                ? 'About ' + count(average, 'token') + ' per tweak. “Tiny” did a lot of work there.'
+                ? 'About ' + count(average, 'token') + ' per tweak. “Tiny” worked overtime.'
                 : d.tiny
-                  ? 'Somewhere, a button is finally in the right place.'
+                  ? 'Somewhere, a button moved two pixels and felt seen.'
                   : 'For once, I left the button alone.',
         ]
   const trend = d.first100Corrections != null && d.last100Corrections != null && focused
@@ -146,10 +146,10 @@ export function chapters(d) {
         d.first100Corrections + ' → ' + d.last100Corrections,
         'First 100 vs. latest 100 prompts',
         delta < 0
-          ? Math.abs(delta) + ' fewer. One of us is getting better at this.'
+          ? Math.abs(delta) + ' fewer. Maybe I am getting better at prompting.'
           : delta === 0
-            ? 'Same score. We’re remarkably consistent.'
-            : delta + ' more. I’ve developed a keen eye for nonsense.',
+            ? 'Exact tie. Consistency is still a skill.'
+            : delta + ' more. My standards clearly went up.',
       ]
     : [
         'I asked AI to stop there',
@@ -157,11 +157,11 @@ export function chapters(d) {
         '“Don’t change anything else.”',
         d.exact
           ? d.exact === 1
-            ? 'I added “please” once. I was raised right.'
-            : 'I even said “please” ' + count(d.exact, 'time') + '. I was raised right.'
+            ? 'I added “please” once. Manners still matter.'
+            : 'I even said “please” ' + count(d.exact, 'time') + '. Manners still matter.'
           : d.pleas
-            ? 'That’s a lot of legal wording for a typo fix.'
-            : 'No reminders on record. A bold amount of trust.',
+            ? 'A full legal disclaimer for a one-line fix.'
+            : 'No scope reminders logged. Living dangerously.',
       ]
   const reveal = [
     contest ? 'My challenge code is below' : 'Built on vibes.',
