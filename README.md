@@ -54,7 +54,7 @@ npm start
 
 **Watch demo** uses fictional data. To start without launching a browser, run `node start.mjs --no-open` and follow the printed URL. Press Ctrl+C to stop the local server.
 
-**History access and privacy.** Your agent’s own privacy settings apply. If it can only see one workspace, give it a global history export you’re comfortable sharing. Incomplete results are marked **Partial**. If the agent can’t access any history, it should ask for an export. The [optional local scanner](#optional-local-scanner) can also read three common log formats.
+**History access and privacy.** Your agent’s own privacy settings apply. If it can only see one workspace, give it a global history export you’re comfortable sharing. Cards and stories show just the year; incomplete results are marked **Partial** in **Why this card?**, the recap details and generated captions. If the agent can’t access any history, it should ask for an export. The [optional local scanner](#optional-local-scanner) can also read three common log formats.
 
 ![Vibe Wrapped home page with a sample Night Owl card](docs/preview.png)
 
@@ -79,6 +79,8 @@ A code like `VW-4S-38` represents The Night Owl and a 38-day streak. It carries 
 ## Save a story or a post
 
 Swipe sideways, tap the edges or use the arrow keys to move through the story. Tap the center to pause or resume. With reduced motion enabled, playback starts paused.
+
+Cards and stories show just the year. For an all-time recap, the year marks when you made it. The stats still cover all available dates. Open **Why this card?** to check coverage.
 
 - **Save card** downloads a 1200 × 1500 PNG.
 - **Save video** renders a 30-second vertical video at 720 × 1280. An original 8-bit soundtrack plays through the reveal and final slide. It’s included by default. Tap the speaker in the story before exporting if you want a silent video. Keep the tab open while it renders. The app uses MP4 with H.264 and AAC when supported and may fall back to real-time capture or WebM.

@@ -2,7 +2,7 @@ import { strips, frameCount } from './sprites.js'
 import { repository, qrRows } from './repository.js'
 import {
   cast,
-  scope,
+  recapYear,
   challenge,
   code,
   clock,
@@ -434,7 +434,7 @@ export function draw(ctx, scene, index, t) {
     paragraph(comment, 443)
     label(slides[index][4], 178, 504, 22, 289, 'Tight', 870, '#6332d6')
   } else {
-    label(scope(d), 338, 60, 14, 147, 'Pixel', 400, ink, 'right')
+    label(recapYear(d), 338, 60, 14, 147, 'Pixel', 400, ink, 'right')
     if (!edge) {
       for (const [x, y, k] of [
         [42, 320, 3],

@@ -1,6 +1,6 @@
 import { portraits } from './pixels.js'
 import { ink, cream, heart, mark, icons } from './art.js'
-import { cast, cardInfo, code, scope, titles, compact, duration, fmt, scoreUnit } from './profile.js'
+import { cast, cardInfo, code, recapYear, titles, compact, duration, fmt, scoreUnit } from './profile.js'
 export { titles, compact, duration } from './profile.js'
 export const themes = [
   ['#bb9bff', 'Lilac'],
@@ -90,13 +90,12 @@ export function poster(d, theme) {
    })
    .join('')}
  ${txt(footer, 17, 484, Math.min(14.5, 248 / footer.length), 400, 'start', 212, 0.005, 'Pixel')}
- ${txt(scope(d), 383, 484, Math.min(14.5, 190 / scope(d).length), 400, 'end', 155, 0.005, 'Pixel')}`,
+ ${txt(recapYear(d), 383, 484, 14.5, 400, 'end', 155, 0.005, 'Pixel')}`,
     title + ' · ' + headline + ' · ' + tiles.map((t) => t.value + ' ' + t.label).join(', '),
   )
 }
 export function matchup(d, result) {
   const { other, left, difference, label } = result
-  const partial = d.partial || other.partial
   const ids = [d.persona, other.persona]
   const unit =
     other.metric === 'S' ? (difference === 1 ? 'day' : 'days') : scoreUnit(other.metric, difference)
@@ -106,7 +105,7 @@ export function matchup(d, result) {
   return shell(
     `<rect width="400" height="500" fill="${cream}"/>
  ${place(17, 15, 1.28, mark)}${txt('Vibe Wrapped', 54, 35, 21, 950, 'start', 180, -0.055)}
- ${txt(scope({ ...d, partial }), 383, 34, 14, 400, 'end', 145, 0, 'Pixel')}
+ ${txt(recapYear(d), 383, 34, 14, 400, 'end', 145, 0, 'Pixel')}
  ${txt(label, 200, 103, 40, 1000)}
  ${ids
    .map(

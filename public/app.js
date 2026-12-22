@@ -7,6 +7,7 @@ import {
   sampleData,
   why,
   caption,
+  recapYear,
   scope,
   modes,
   code,
@@ -488,7 +489,7 @@ async function report(input, isDemo, initialStory = false, initialMode = 0) {
     muted = false
   const cache = new Map()
   el.innerHTML = `<section class="recap">
- <div class="kicker"><button id="return">${arrow} Back</button><span>${scope(data)}</span></div>
+ <div class="kicker"><button id="return">${arrow} Back</button><span>${recapYear(data)}</span></div>
  <h2 tabindex="-1">${titles[data.persona]}</h2>
  <p class="intro">${why(data)}</p>
  <button id="why">Why this card?</button>

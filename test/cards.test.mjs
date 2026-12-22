@@ -143,13 +143,25 @@ test('Challenge codes contain one stat and metadata, and handle equal, zero, and
   assert.ok(matchup(self, compare(self, friend)).includes(friend))
   assert.throws(() => compare({ ...self, bugsFixed: null }, friend))
 })
-test('Reject malformed, out-of-period and mixed demo comparisons and flag partial totals', () => {
+test('Reject malformed, out-of-period and mixed demo comparisons and retain coverage in the data', () => {
   for (const s of ['VW-9K-8', 'VW-1M-0', '<script>', 'VW-2T--5', 'VW-2B-9999999999999999'])
     assert.throws(() => readCode(s))
   const rival = code({ ...example, partial: true })
   assert.throws(() => compare({ ...example, demo: true }, rival))
   assert.throws(() => compare({ ...example, year: 'All time' }, rival))
-  assert.match(matchup(example, compare(example, rival)), /Partial/)
+  const result = compare(example, rival)
+  assert.equal(result.other.partial, true)
+  assert.doesNotMatch(matchup(example, result), /Partial/)
+})
+test('Card and comparison date labels show only the year, including all-time and partial demos', () => {
+  for (const year of [2024, 'All time']) {
+    const d = { ...example, year, demo: true, partial: true }
+    const expected = year === 'All time' ? new Date().getFullYear() : year
+    for (const svg of [poster(d), matchup(d, compare(d, code(d)))]) {
+      assert.ok(svg.includes('>' + expected + '</text>'))
+      assert.doesNotMatch(svg, /Partial|Full story|Demo|All time/i)
+    }
+  }
 })
 test('Personal highlights are opt-in. Text is escaped and stays out of other modes', () => {
   const raw = { ...example, handle: 'hidden', win: 'private detail' }

@@ -189,6 +189,8 @@ export function compare(d, str) {
     difference: Math.abs(left - other.value),
   }
 }
+const currentYear = new Date().getFullYear()
+export const recapYear = (d) => String(d.year === 'All time' ? currentYear : d.year)
 export const sampleData = [
   [1847, 254, 342, 296, 128, 49, 38, 153, 15, 24, 78, 13],
   [964, 163, 73, 143, 42, 13, 9, 107, 16, 5, 31, 6],
@@ -216,7 +218,7 @@ export const sampleData = [
     ],
     i,
   ) => ({
-    year: new Date().getFullYear(),
+    year: currentYear,
     persona: i,
     prompts,
     sessions,
