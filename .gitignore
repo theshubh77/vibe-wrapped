@@ -1,4 +1,5 @@
 .tooling/
+.vercel/
 node_modules/
 .env*
 *.log

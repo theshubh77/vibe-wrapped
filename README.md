@@ -1,8 +1,10 @@
-# Vibe Wrapped
+# <img src="public/mark.svg" width="44" height="37" alt="" align="absmiddle" /> Vibe Wrapped
 
 **Built on vibes.**
 
 From “build me an app” to “please don’t change anything else.” Discover your vibe coding personality, relive the chaos, and share your story.
+
+**[Try the live demo →](https://vibe-2026.vercel.app/)**
 
 Vibe Wrapped turns your AI coding chats into one of eight collectible cards and a 30-second story. Find your busiest hour, count the tokens spent on tiny fixes, and challenge a friend to beat your streak.
 
