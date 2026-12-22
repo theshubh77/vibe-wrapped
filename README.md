@@ -148,7 +148,7 @@ Choose **Use the built-in scanner instead** to count activity in the formats bel
 
 The scanner uses English phrase matching and looks for small edits in prompts up to 200 characters. It can miss context, other languages and unrecorded usage. Copied sessions may repeat messages. Missing or unsupported logs cannot contribute. Use the agent workflow for other formats and evidence of completed work.
 
-The server binds to loopback. Fonts, illustrations, audio and export tools run locally. The app has no analytics or external API calls. Your coding agent has its own privacy settings. Review any handle, custom line or caption you add before sharing.
+The server binds to loopback. Fonts, illustrations, audio and export tools run locally. Local runs have no analytics or external API calls; the hosted demo uses cookieless Vercel Web Analytics for page views. Your coding agent has its own privacy settings. Review any handle, custom line or caption you add before sharing.
 
 ## Development
 

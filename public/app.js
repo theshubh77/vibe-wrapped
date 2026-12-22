@@ -42,6 +42,17 @@ const copy = icon('<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15
 const pencil = icon('<path d="M4 16 17 3l4 4-13 13-5 1 1-5ZM14 6l4 4"/>')
 const modal = $('modal')
 const names = { claude: 'Claude Code', codex: 'Codex', gemini: 'Gemini CLI' }
+if (location.protocol !== 'file:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+  window.va =
+    window.va ||
+    function () {
+      ;(window.vaq = window.vaq || []).push(arguments)
+    }
+  const insights = document.createElement('script')
+  insights.defer = true
+  insights.src = '/_vercel/insights/script.js'
+  document.head.append(insights)
+}
 let controller,
   job,
   rev = 0,
@@ -93,7 +104,7 @@ $('demo').onclick = () => demo(true)
 $('privacy').onclick = () =>
   show(
     'Your chats stay yours.',
-    `<p>Vibe Wrapped builds your recap here in your browser. It has no accounts, tracking or external API calls. Your coding agent’s privacy settings still apply.</p><p>Paste only totals. Add a handle or a project highlight if you want it on the post. A challenge code holds one score, your character, the time period and any demo or partial flags.</p><button id="got" class="btn primary full">Got it</button>`,
+    `<p>Vibe Wrapped builds your recap here in your browser. It has no accounts or external API calls, and local runs include no analytics. The hosted demo on Vercel uses cookieless Vercel Web Analytics for page views. Your coding agent’s privacy settings still apply.</p><p>Paste only totals. Add a handle or a project highlight if you want it on the post. A challenge code holds one score, your character, the time period and any demo or partial flags.</p><button id="got" class="btn primary full">Got it</button>`,
   )
 let noticeTimer
 function toast(text) {
