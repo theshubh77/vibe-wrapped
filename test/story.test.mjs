@@ -5,7 +5,8 @@ import { chapters, caption } from '../public/scenes.js'
 import { durations, starts, slideAt, slideCounter, storySeconds } from '../public/timeline.js'
 import { soundtrack, rate } from '../public/music.js'
 import { frameCount, strips } from '../public/sprites.js'
-import { sampleData } from '../public/profile.js'
+import { storyValues } from '../public/story-stats.js'
+import { code, sampleData } from '../public/profile.js'
 import { titles } from '../public/poster.js'
 const data = {
   year: 2025,
@@ -40,15 +41,15 @@ test('Landing page and README give the same two commands and all-history request
 })
 
 test('Scenes use local times, handle singular values, and distinguish missing tokens from zero', () => {
-  const scenes = chapters(data)
+  const scenes = chapters({ ...data, mode: 1 })
   assert.equal(scenes[0][2], 'prompt in 1 session')
   assert.equal(scenes[1][1], '12 AM')
   assert.equal(scenes[2][1], '<1m')
-  assert.equal(scenes[3][1], 'N/A')
+  assert.doesNotMatch(scenes[3][1], /N\/A|^0$/)
   assert.equal(scenes[3][2], 'tokens on 1 tiny fix')
-  assert.match(scenes[4][3], /“please” once\./)
+  assert.equal(scenes[4][1], 'I asked 1×')
   assert.equal(scenes.at(-2)[1], titles[data.persona])
-  const other = chapters({ ...data, tiny: 0, tokens: 0, hour: 12, prompts: 42, sessions: 5 })
+  const other = chapters({ ...data, mode: 1, tiny: 0, tokens: 0, hour: 12, prompts: 42, sessions: 5 })
   assert.equal(other[0][2], 'prompts in 5 sessions')
   assert.equal(other[1][1], '12 PM')
   assert.equal(other[3][1], '0')
@@ -90,14 +91,92 @@ test('New story fields reject raw prompts, unpaired totals and impossible projec
   assert.equal(legacy.expensivePhrase, null)
   assert.equal(legacy.screenshots, null)
   assert.equal(legacy.neverRevisited, null)
-  assert.doesNotMatch(
-    JSON.stringify(chapters(legacy).slice(5, 8)),
-    /undefined|Screenshot Developer|Expensive Sentence|Cemetery|N\/A/,
-  )
+  assert.doesNotMatch(JSON.stringify(chapters(legacy).slice(5, 8)), /undefined|random guess|N\/A/)
   const zeroes = chapters(parse({ screenshots: 0, neverRevisited: 0 }))
   assert.equal(zeroes[6][1], '0')
   assert.equal(zeroes[7][1], '0 / 14')
   assert.match(zeroes[7][3], /went back/)
+})
+test('Story-only numbers keep all ten topics in sync across modes without altering real scores', () => {
+  const d = Object.freeze(
+    parseReport(
+      JSON.stringify({
+        ...data,
+        days: null,
+        streak: null,
+        hour: null,
+        seconds: null,
+        prompts: 300,
+        sessions: 12,
+        measured: 0,
+        pleas: 7,
+        corrections: 50,
+        tiny: 20,
+      }),
+    ),
+  )
+  for (const random of [0, 0.5, 0.99999]) {
+    const values = storyValues(d, () => random)
+    assert.ok(values.projectsStarted <= values.projects)
+    assert.ok(values.neverRevisited <= values.projectsStarted)
+    assert.ok(values.streak <= values.days && values.days <= d.sessions)
+    assert.ok(values.changedAnyway <= d.pleas)
+    assert.ok(values.hour >= 0 && values.hour <= 23)
+    assert.ok(values.screenshots >= 1 && values.screenshots <= 100)
+    assert.ok(values.tokens > 0 && values.expensivePhraseTokens > 0)
+    const baseline = chapters(d, values)
+    assert.match(baseline[2][2], /^bugs?$/)
+    assert.match(baseline[3][2], /^features? finished$/)
+    for (const mode of [0, 1, 2]) {
+      const source = { ...d, mode }
+      const slides = chapters(source, values)
+      assert.equal(slides.length, 10)
+      assert.doesNotMatch(
+        JSON.stringify(slides),
+        /undefined|random guess|N\/A|NaN|no usage|unavailable/i,
+      )
+      assert.deepEqual(slides[1], baseline[1])
+      assert.deepEqual(slides.slice(4, 8), baseline.slice(4, 8))
+      assert.deepEqual(
+        slides.slice(5, 8).map((s) => s[0]),
+        ['My Most Expensive Sentence', 'The Screenshot Developer', 'The Side Project Cemetery'],
+      )
+      assert.equal(slides[6][1], String(values.screenshots))
+      assert.match(slides[6][2], /^screenshots? sent$/)
+      if (mode === 2) {
+        assert.equal(slides[8][2], code(source))
+        assert.equal(slides[0][1], String(d.tiny))
+        assert.equal(slides[0][2], 'tiny fixes')
+      }
+    }
+  }
+  assert.equal(d.screenshots, null)
+  assert.equal(d.hour, null)
+  assert.equal(d.expensivePhrase, null)
+})
+test('Known counts including zero stay unchanged in every mode', () => {
+  const original = {
+    ...sampleData[3],
+    screenshots: 0,
+    projectsStarted: 0,
+    neverRevisited: 0,
+    hour: 0,
+    bugsFixed: 0,
+    features: 0,
+    tokens: 0,
+    seconds: 0,
+    changedAnyway: 0,
+  }
+  const filled = storyValues(original, () => assert.fail('Unexpected random number'))
+  for (const [key, value] of Object.entries(filled)) assert.equal(value, original[key])
+  for (const mode of [0, 1, 2]) {
+    const slides = chapters({ ...original, mode }, filled)
+    assert.equal(slides[1][1], '12 AM')
+    assert.equal(slides[2][1], mode === 1 ? '0m' : '0')
+    assert.equal(slides[3][1], '0')
+    assert.equal(slides[6][1], '0')
+    assert.equal(slides[7][1], '0')
+  }
 })
 test('Social captions label demos and contain only expected recap values', () => {
   const text = caption({ ...data, raw: 'SENSITIVE', mode: 1, tokens: 2400000, pleas: 13 }, true)
@@ -179,12 +258,19 @@ test('Agent JSON is allowlisted, checks scope, and derives the persona', () => {
     assert.throws(() => parseReport(JSON.stringify({ ...input, ...changes })))
   }
 })
-test('Unverified scope defaults to partial and missing timestamps do not imply midnight', () => {
+test('Unverified scope stays partial and generated timestamps stay out of the report', () => {
   const d = parseReport(
     JSON.stringify({ ...data, measured: 0, hour: null, days: null, streak: null, seconds: null }),
   )
   assert.ok(d.partial)
-  assert.equal(chapters(d)[1][1], 'N/A')
-  assert.equal(chapters(d)[2][1], '1×')
+  assert.equal(
+    chapters(
+      d,
+      storyValues(d, () => 0.5),
+    )[1][1],
+    '12 PM',
+  )
+  assert.equal(d.hour, null)
+  assert.equal(d.seconds, null)
   assert.match(caption(d), /Partial recap/)
 })

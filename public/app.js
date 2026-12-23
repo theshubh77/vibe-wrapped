@@ -1,4 +1,4 @@
-import { phrases } from './story-stats.js'
+import { phrases, storyValues } from './story-stats.js'
 import { prompt as agentPrompt, parseReport } from './import.js'
 import { poster, render, matchup, themes, stats } from './poster.js'
 import {
@@ -512,6 +512,7 @@ async function report(input, isDemo, initialStory = false, initialMode = 0) {
     mode: initialMode,
     partial: Boolean(input.partial || input.skipped),
   }
+  const values = storyValues(data)
   let story = initialStory,
     scene,
     theme,
@@ -617,7 +618,7 @@ async function report(input, isDemo, initialStory = false, initialMode = 0) {
     }
     format(story, false)
     try {
-      const next = await prepare({ ...data })
+      const next = await prepare({ ...data }, values)
       if (version !== load || run !== rev) return
       scene = next
       controller = mountPlayer($('reel'), scene, story && !modal.open, 0, !muted)

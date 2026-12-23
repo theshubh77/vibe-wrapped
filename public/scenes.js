@@ -1,5 +1,5 @@
 import { slideCounter } from './timeline.js'
-import { extraSlides } from './story-stats.js'
+import { extraSlides, storyValues } from './story-stats.js'
 import { receipt, snapshot, cemetery } from './story-art.js'
 import { strips, frameCount } from './sprites.js'
 import { repository, qrRows } from './repository.js'
@@ -23,24 +23,16 @@ import {
 import { ink, cream } from './art.js'
 export { caption } from './profile.js'
 const count = (n, word) => fmt(n) + ' ' + word + (n === 1 ? '' : 's')
-export function chapters(d) {
+export function chapters(input, values = storyValues(input)) {
+  const d = { ...input, ...values }
   const peak = d.hour
-  const dark = peak != null && (peak < 5 || peak >= 22)
+  const dark = peak < 5 || peak >= 22
   const focused = d.mode !== 1
-  const days = [d.days && count(d.days, 'day') + ' active', d.streak && d.streak + '-day streak']
-    .filter(Boolean)
-    .join(' · ')
   const win = d.mode === 0 && d.win
-  const pushback = d.seconds != null
   const contest = d.mode === 2
-  const metric = contest && pick(d)
-  const score = contest && scores(d)[metric]
-  const next =
-    peak != null
-      ? 'Guess my busiest hour.'
-      : d.streak
-        ? 'Guess my longest streak.'
-        : 'How much back and forth is that?'
+  // A challenge always compares the original measured score.
+  const metric = contest && pick(input)
+  const score = contest && scores(input)[metric]
   const origin = contest
     ? [
         metric === 'S' ? 'My longest streak' : 'My score to beat',
@@ -49,11 +41,7 @@ export function chapters(d) {
         'Think you’ve got me? Slide nine has the code.',
       ]
     : [
-        d.mode === 1
-          ? '“Just one quick question…”'
-          : d.projects
-            ? 'I took on ' + count(d.projects, 'project')
-            : 'It started with “what if…”',
+        d.mode === 1 ? '“Just one quick question…”' : 'I took on ' + count(d.projects, 'project'),
         fmt(d.prompts),
         (d.prompts === 1 ? 'prompt' : 'prompts') + ' in ' + count(d.sessions, 'session'),
         win ||
@@ -61,85 +49,76 @@ export function chapters(d) {
             ? 'Still in the “just asking a question” phase.'
             : d.mode === 1
               ? 'Narrator: it was never just one question.'
-              : next),
+              : 'Guess my busiest hour.'),
       ]
   const rhythm = [
     'My busiest coding hour',
-    peak == null ? 'N/A' : clock(peak),
-    days || count(d.sessions, 'session'),
-    peak == null
-      ? 'My timestamps entered witness protection.'
-      : dark
-        ? peak < 5
-          ? 'Counts as tomorrow if I never closed the laptop, right?'
-          : 'I said goodnight. Then I spotted one more bug.'
-        : peak < 9
-          ? 'Some people check the news. I check the stack trace.'
-          : peak < 12
-            ? 'Fresh coffee, open tab, one suspicious warning.'
-            : peak < 15
-              ? 'Came in for a quick edit. Left after lunch.'
-              : peak < 18
-                ? 'Right as the coffee wears off, the ideas clock in.'
-                : 'Dinner can wait. I just had a terrible genius idea.',
+    clock(peak),
+    count(d.days, 'day') + ' active · ' + fmt(d.streak) + '-day streak',
+    dark
+      ? peak < 5
+        ? 'Counts as tomorrow if I never closed the laptop, right?'
+        : 'I said goodnight. Then I spotted one more bug.'
+      : peak < 9
+        ? 'Some people check the news. I check the stack trace.'
+        : peak < 12
+          ? 'Fresh coffee, open tab, one suspicious warning.'
+          : peak < 15
+            ? 'Came in for a quick edit. Left after lunch.'
+            : peak < 18
+              ? 'Right as the coffee wears off, the ideas clock in.'
+              : 'Dinner can wait. I just had a terrible genius idea.',
   ]
-  if (peak == null && d.streak) {
-    rhythm[0] = 'My longest streak'
-    rhythm[1] = fmt(d.streak)
-    rhythm[2] = scoreUnit('S', d.streak)
-    rhythm[3] =
-      d.streak === 1 ? 'All streaks start here.' : 'Kept showing up, one “quick tweak” at a time.'
-  }
   const meetings = Math.floor(d.seconds / 1800)
-  const battle =
-    focused && d.bugsFixed
-      ? [
-          'I fixed',
-          fmt(d.bugsFixed),
-          d.bugsFixed === 1 ? 'confirmed bug' : 'confirmed bugs',
-          d.bugsFixed === 1
+  const battle = focused
+    ? [
+        'I fixed',
+        fmt(d.bugsFixed),
+        (input.bugsFixed == null ? '' : 'confirmed ') + (d.bugsFixed === 1 ? 'bug' : 'bugs'),
+        d.bugsFixed === 0
+          ? 'No bugs caught. Suspiciously quiet.'
+          : d.bugsFixed === 1
             ? 'One less bug waiting to ambush a Friday.'
             : 'A moment of silence for the bugs that never shipped.',
-        ]
-      : [
-          pushback ? 'I spent an estimated' : 'I pushed back',
-          pushback ? duration(d.seconds) : fmt(d.corrections) + '×',
-          pushback ? 'arguing with AI' : 'on AI answers',
-          !d.corrections
-            ? 'Zero corrections on record. Even my undo key is bored.'
-            : meetings >= 2
-              ? 'Enough for ' + fmt(meetings) + ' half-hour meetings. With a text box.'
-              : percent(d.corrections, d.prompts) + ' of my prompts boiled down to “try that again.”',
-        ]
+      ]
+    : [
+        input.seconds == null ? 'I spent' : 'I spent an estimated',
+        duration(d.seconds),
+        'arguing with AI',
+        !d.corrections
+          ? 'Zero corrections on record. Even my undo key is bored.'
+          : meetings >= 2
+            ? 'Enough for ' + fmt(meetings) + ' half-hour meetings. With a text box.'
+            : percent(d.corrections, d.prompts) + ' of my prompts boiled down to “try that again.”',
+      ]
   const partialTokens = d.measured > 0 && d.measured < d.tiny
   const average = d.measured ? Math.round(d.tokens / d.measured) : 0
-  const edits =
-    focused && d.features
-      ? [
-          'From “what if” to “try it”',
-          fmt(d.features),
-          scoreUnit('F', d.features),
-          'Peak joy: texting someone “refresh the page.”',
-        ]
-      : [
-          d.tokens == null ? 'My token bill' : 'My “quick fixes” cost',
-          d.tokens == null ? 'N/A' : compact(d.tokens),
-          (d.tokens === 1 ? 'token' : 'tokens') +
-            ' on ' +
-            fmt(d.tiny) +
-            ' ' +
-            scoreUnit('T', d.tiny) +
-            (partialTokens ? '*' : ''),
-          d.tokens == null
-            ? 'No usage logs. My button pleads the Fifth.'
-            : partialTokens
-              ? '*Only ' + fmt(d.measured) + ' of ' + fmt(d.tiny) + ' edits had receipts.'
-              : average && d.tiny > 1
-                ? 'About ' + count(average, 'token') + ' per tweak. “Tiny” worked overtime.'
-                : d.tiny
-                  ? 'Somewhere, a button moved two pixels and felt seen.'
-                  : 'For once, I left the button alone.',
-        ]
+  const edits = focused
+    ? [
+        'From “what if” to “try it”',
+        fmt(d.features),
+        scoreUnit('F', d.features),
+        d.features
+          ? 'Peak joy: texting someone “refresh the page.”'
+          : 'Still cooking. The preview is for my eyes only.',
+      ]
+    : [
+        'My “quick fixes” cost',
+        compact(d.tokens),
+        (d.tokens === 1 ? 'token' : 'tokens') +
+          ' on ' +
+          fmt(d.tiny) +
+          ' ' +
+          scoreUnit('T', d.tiny) +
+          (partialTokens ? '*' : ''),
+        partialTokens
+          ? '*Only ' + fmt(d.measured) + ' of ' + fmt(d.tiny) + ' edits had receipts.'
+          : average && d.tiny > 1
+            ? 'About ' + count(average, 'token') + ' per tweak. “Tiny” worked overtime.'
+            : d.tiny
+              ? 'Somewhere, a button moved two pixels and felt seen.'
+              : 'For once, I left the button alone.',
+      ]
   const trend = d.first100Corrections != null && d.last100Corrections != null && focused
   const delta = d.last100Corrections - d.first100Corrections
   const check = scopeScore(d)
@@ -176,8 +155,8 @@ export function chapters(d) {
   const reveal = [
     contest ? 'My challenge code is below' : 'Built on vibes.',
     titles[d.persona],
-    contest ? code(d) : '#VibeWrapped',
-    contest ? challenge(d) + ' Reply with the matchup.' : question(d),
+    contest ? code(input) : '#VibeWrapped',
+    contest ? challenge(input) + ' Reply with the matchup.' : question(input),
   ]
   const outro = [
     'Your turn.',
@@ -303,27 +282,9 @@ const palette = {
   y: '#ffdc51',
   r: '#ff627b',
 }
-export async function prepare(d) {
-  const slides = chapters(d)
-  // Replace unknown metrics with recorded activity on public media.
-  if (slides[1][1] === 'N/A')
-    slides[1] = [
-      'My average session',
-      String(+(d.prompts / d.sessions).toFixed(1)),
-      d.prompts === d.sessions ? 'prompt per session' : 'prompts per session',
-      d.prompts === d.sessions
-        ? 'One prompt per chat. I like a clean slate.'
-        : 'Some of us like to talk it through.',
-    ]
-  if (slides[3][1] === 'N/A')
-    slides[3] = [
-      'I asked for',
-      fmt(d.tiny),
-      d.tiny === 1 ? 'tiny change' : 'tiny changes',
-      d.tiny
-        ? 'No usage data. The button has declined to comment.'
-        : 'No tiny edits in sight. Even the pixels got a day off.',
-    ]
+export async function prepare(input, values = storyValues(input)) {
+  const d = { ...input, ...values }
+  const slides = chapters(input, values)
   const accent = cast[d.persona][1]
   const colors = [
     accent,
@@ -488,7 +449,7 @@ export function draw(ctx, scene, index, t) {
       shine(181, 425, 2)
     } else if (index >= 5 && !reveal) {
       const tools = { ctx, box, panel, label, sprite, shine, t, pop }
-      if (index === 5) receipt(tools, slides[index], d.expensivePhrase)
+      if (index === 5) receipt(tools, slides[index])
       if (index === 6) snapshot(tools)
       if (index === 7) cemetery(tools, d.neverRevisited)
     } else if (!edge) {
@@ -503,11 +464,11 @@ export function draw(ctx, scene, index, t) {
         index === 1
           ? 'clock'
           : index === 2
-            ? d.bugsFixed && d.mode !== 1
+            ? d.mode !== 1
               ? 'bug'
               : 'sword'
             : index === 3
-              ? d.features && d.mode !== 1
+              ? d.mode !== 1
                 ? 'trophy'
                 : 'coin'
               : 'lock'

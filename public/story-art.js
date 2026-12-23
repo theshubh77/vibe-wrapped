@@ -1,7 +1,7 @@
 import { ink, cream } from './art.js'
 
 // The receipt advances in little steps like a thermal printer.
-export function receipt({ ctx, box, label, sprite, shine, t }, slide, hasPhrase) {
+export function receipt({ ctx, box, label, sprite, shine, t }, slide) {
   const [, , , , phrase, requests] = slide
   const feed = Math.floor(28 * Math.min(1, Math.max(0, t - 0.12) / 0.91)) * 5
   box(61, 264, 244, 69)
@@ -22,7 +22,7 @@ export function receipt({ ctx, box, label, sprite, shine, t }, slide, hasPhrase)
     box(92 + i * 16, 437, 10, 8)
     box(94 + i * 16, 435, 6, 6, cream)
   }
-  label(hasPhrase ? 'PROMPT BILL' : 'CHAT LOG', 180, 311, 14, 152, 'Pixel', 400, '#5831bd')
+  label('PROMPT BILL', 180, 311, 14, 152, 'Pixel', 400, '#5831bd')
   for (let x = 101; x < 259; x += 9) box(x, 325, 5, 2)
   label(phrase, 180, 349, 18, 161, 'Tight', 900)
   label(requests, 180, 376, 15, 151, 'DM', 750)

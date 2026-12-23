@@ -138,7 +138,7 @@ Here’s an example using fictional history. Your own totals depend on what your
 - **The Screenshot Developer** counts screenshots you sent. The agent checks attachment labels and context without opening images. A mention of a screenshot on its own doesn’t count.
 - **The Side Project Cemetery** looks for projects you started at least 30 days before the end of the recap period. A new session or activity on a later day counts as a return. A project with no recorded return could be finished, paused or active outside the available history.
 
-To get these numbers from an older recap, ask your agent to rerun the latest prompt. Older JSON still works. Missing evidence gives you alternative slides about your corrections, activity or follow-up prompts.
+To get these numbers from an older recap, ask your agent to rerun the latest prompt. Older JSON still works. The story fills missing stats with random numbers once per recap and uses them across modes, video and carousel exports. Generated values appear without labels, so check **Why this card?** for the underlying numbers before sharing. Recorded zeros, saved JSON, cards and challenge scores stay unchanged.
 
 ### Did AI listen?
 
