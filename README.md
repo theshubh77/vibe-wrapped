@@ -6,7 +6,7 @@ From “build me an app” to “please don’t change anything else.” Discove
 
 **[Try the live demo →](https://vibe-2026.vercel.app/)**
 
-Vibe Wrapped turns your AI coding chats into one of eight collectible cards and a 30-second story. Find your busiest hour, count the tokens spent on tiny fixes, and challenge a friend to beat your streak.
+Vibe Wrapped turns your AI coding chats into one of eight collectible cards and a 42-second story. Find your busiest hour, count the tokens spent on tiny fixes, and challenge a friend to beat your streak.
 
 **Before you start, guess your busiest coding hour.** See if you’re off by an hour or an entire sleep schedule.
 
@@ -37,7 +37,7 @@ Your agent follows [AGENTS.md](AGENTS.md), checks the history it can access, and
 
 ### 3. Pick your side of the story
 
-Was your guess close? Open **Why this card?** to check the numbers. Then try **Highlights**, **Roast** and **Challenge**. Save a card, a video or a seven-slide carousel.
+Was your guess close? Open **Why this card?** to check the numbers. Then try **Highlights**, **Roast** and **Challenge**. Save a card, a video or a ten-slide carousel.
 
 For a more personal card, try one sentence about who uses your project. “I built a bus tracker my dad checks every day” tells a story a commit count never could.
 
@@ -85,8 +85,8 @@ Swipe sideways, tap the edges or use the arrow keys to move through the story. T
 Cards and stories show just the year. For an all-time recap, the year marks when you made it. The stats still cover all available dates. Open **Why this card?** to check coverage.
 
 - **Save card** downloads a 1200 × 1500 PNG.
-- **Save video** renders a 30-second vertical video at 720 × 1280. An original 8-bit soundtrack plays through the reveal and final slide. It’s included by default. Tap the speaker in the story before exporting if you want a silent video. Keep the tab open while it renders. The app uses MP4 with H.264 and AAC when supported and may fall back to real-time capture or WebM.
-- **Share → Save carousel** saves seven numbered 1080 × 1920 PNGs in a ZIP. Unzip and select the images in order for a swipeable post.
+- **Save video** renders a 42-second vertical video at 720 × 1280. An original 8-bit soundtrack plays through the reveal and final slide. It’s included by default. Tap the speaker in the story before exporting if you want a silent video. Keep the tab open while it renders. The app uses MP4 with H.264 and AAC when supported and may fall back to real-time capture or WebM.
+- **Share → Save carousel** saves ten numbered 1080 × 1920 PNGs in a ZIP. Unzip and select the images in order for a swipeable post.
 - **Share** writes two captions in your character’s voice. Pick **Quick post** for a short hook or **Full story** for the numbers behind it. You can edit both drafts independently and copy either. Supported devices can open the system share sheet. Nothing posts automatically.
 
 The last slide gives viewers six seconds to scan the GitHub QR code and shows the prompt to use after cloning. They can also open the link in the player or copy it from the caption.
@@ -106,6 +106,10 @@ Here’s an example using fictional history. Your own totals depend on what your
 | Estimated time arguing with AI | 47h 23m |
 | Tokens spent on tiny fixes | 2.4M |
 | “Don’t change anything else” reminders | 184 |
+| AI changed something else anyway | 42 |
+| Most expensive sentence | “Make it look better.” · 1,284,392 tokens across 73 requests |
+| Screenshots sent | 486 |
+| Projects with no recorded return | 9 of 14 eligible starts |
 | Longest coding streak | 38 days |
 | Peak coding hour | 2 AM |
 | Confirmed bugs fixed | 86 |
@@ -117,9 +121,30 @@ Here’s an example using fictional history. Your own totals depend on what your
 | AI debates | Estimated agent response time after corrections or retries. Each gap is capped at five minutes. This cannot measure your personal screen time. |
 | Tiny fixes | Simple edits such as labels, CSS and typos. Token totals include measured input and output, excluding known cache reads. Missing usage can lower the total. |
 | Scope reminders | Each prompt asking to leave the rest alone counts once. The exact phrase “please don't change anything else” is counted separately, allowing changes in case, whitespace and apostrophe style. |
+| AI changed more | Each reminder counts at most once, even if AI edited several unrelated files. The analysis uses applied changes, explicit admissions or specific follow-ups that confirm the extra edit. A retry alone proves nothing. |
 | Peak hour and streak | The busiest local hour and the longest run of consecutive local days with a prompt. |
 | Bugs fixed and features finished | Optional counts of distinct outcomes backed by tests or explicit user confirmation. Leave these unknown if the evidence is missing. |
 | Change over time | With at least 200 reliably ordered prompts, compare corrections in the first 100 and the last 100 across projects. |
+
+### Three slides before the reveal
+
+<p>
+  <img src="docs/sentence.png" width="32%" alt="A printed receipt for 73 requests to make it look better">
+  <img src="docs/screenshots.png" width="32%" alt="The Screenshot Developer with 486 screenshots sent">
+  <img src="docs/cemetery.png" width="32%" alt="The Side Project Cemetery with 9 of 14 projects never revisited">
+</p>
+
+- **My Most Expensive Sentence** prints the highest measured token total among common requests. The agent groups similar requests under safe phrases such as “Make it look better.” Each measured turn counts once. The receipt uses a paraphrase so your actual messages stay private.
+- **The Screenshot Developer** counts screenshots you sent. The agent checks attachment labels and context without opening images. A mention of a screenshot on its own doesn’t count.
+- **The Side Project Cemetery** looks for projects you started at least 30 days before the end of the recap period. A new session or activity on a later day counts as a return. A project with no recorded return could be finished, paused or active outside the available history.
+
+To get these numbers from an older recap, ask your agent to rerun the latest prompt. Older JSON still works. Missing evidence gives you alternative slides about your corrections, activity or follow-up prompts.
+
+### Did AI listen?
+
+Open **Why this card?** to compare the two counts. When the outcome is known, look for them on slide five, in **Roast** and on The Gatekeeper’s card.
+
+The agent returns two optional numbers alongside `pleas`. `pleasChecked` counts requests with a verifiable outcome. `changedAnyway` counts how many of those included an unrelated edit. If AI went off script on 42 of 100 verifiable requests out of 184 reminders, the second column reads **42/100**. A zero means the checked requests had no extra edits. When outcomes are unavailable, both fields can be `null`. Older summaries still work and show a dash in the breakdown. Run the updated prompt to check them.
 
 ### Which card did you earn?
 
@@ -145,6 +170,10 @@ Choose **Use the built-in scanner instead** to count activity in the formats bel
 | Codex | Rollout JSONL files in `~/.codex/sessions/` and `~/.codex/archived_sessions/`. Respects `CODEX_HOME`. |
 | Claude Code | JSONL messages under `~/.claude/projects/`. Respects `CLAUDE_CONFIG_DIR`. |
 | Gemini CLI | JSON and JSONL chats under `~/.gemini/tmp/<project>/chats/`. |
+
+For extra edits, the scanner looks for an explicit admission in the agent’s reply or feedback in the next user message in the same session. It can miss changes that only appear in a diff. Use the agent prompt for a fuller review.
+
+The scanner recognizes a limited set of English requests and screenshot labels. For project returns it looks for a project creation request on the first recorded turn, groups sessions by workspace, and skips this comparison when identities are missing. Separate checkouts can count as separate projects.
 
 The scanner uses English phrase matching and looks for small edits in prompts up to 200 characters. It can miss context, other languages and unrecorded usage. Copied sessions may repeat messages. Missing or unsupported logs cannot contribute. Use the agent workflow for other formats and evidence of completed work.
 

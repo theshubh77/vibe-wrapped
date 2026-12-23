@@ -16,6 +16,7 @@ export const folder =
 export const bolt =
   '<path d="M11 0h10l-6 9h6L6 24l3-11H3Z"/><path fill="#ffcf42" d="M12 2h5l-6 9h5l-6 6 2-6H6Z"/>'
 export const icons = {
+  X: mark,
   H: moon,
   S: flame,
   P: folder,

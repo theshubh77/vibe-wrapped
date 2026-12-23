@@ -1,8 +1,12 @@
+import { slideCounter } from './timeline.js'
+import { extraSlides } from './story-stats.js'
+import { receipt, snapshot, cemetery } from './story-art.js'
 import { strips, frameCount } from './sprites.js'
 import { repository, qrRows } from './repository.js'
 import {
   cast,
   recapYear,
+  scopeScore,
   challenge,
   code,
   clock,
@@ -42,7 +46,7 @@ export function chapters(d) {
         metric === 'S' ? 'My longest streak' : 'My score to beat',
         fmt(score),
         scoreUnit(metric, score),
-        'Think you’ve got me? Slide six has the receipt.',
+        'Think you’ve got me? Slide nine has the code.',
       ]
     : [
         d.mode === 1
@@ -84,9 +88,7 @@ export function chapters(d) {
     rhythm[1] = fmt(d.streak)
     rhythm[2] = scoreUnit('S', d.streak)
     rhythm[3] =
-      d.streak === 1
-        ? 'All streaks start here.'
-        : 'Kept showing up, one “quick tweak” at a time.'
+      d.streak === 1 ? 'All streaks start here.' : 'Kept showing up, one “quick tweak” at a time.'
   }
   const meetings = Math.floor(d.seconds / 1800)
   const battle =
@@ -140,29 +142,37 @@ export function chapters(d) {
         ]
   const trend = d.first100Corrections != null && d.last100Corrections != null && focused
   const delta = d.last100Corrections - d.first100Corrections
-  const boundaries = trend
+  const check = scopeScore(d)
+  const boundaries = check
     ? [
-        'Times I corrected my AI',
-        d.first100Corrections + ' → ' + d.last100Corrections,
-        'First 100 vs. latest 100 prompts',
-        delta < 0
-          ? Math.abs(delta) + ' fewer. Maybe I am getting better at prompting.'
-          : delta === 0
-            ? 'Exact tie. Consistency is still a skill.'
-            : delta + ' more. My standards clearly went up.',
+        '“Please don’t change anything else.”',
+        'I asked ' + fmt(d.pleas) + '×',
+        'AI changed more ' + check.value,
+        check.note,
       ]
-    : [
-        'I asked AI to stop there',
-        fmt(d.pleas) + '×',
-        '“Don’t change anything else.”',
-        d.exact
-          ? d.exact === 1
-            ? 'I added “please” once. Manners still matter.'
-            : 'I even said “please” ' + count(d.exact, 'time') + '. Manners still matter.'
-          : d.pleas
-            ? 'A full legal disclaimer for a one-line fix.'
-            : 'No scope reminders logged. Living dangerously.',
-      ]
+    : trend
+      ? [
+          'Times I corrected my AI',
+          d.first100Corrections + ' → ' + d.last100Corrections,
+          'First 100 vs. latest 100 prompts',
+          delta < 0
+            ? Math.abs(delta) + ' fewer. Maybe I am getting better at prompting.'
+            : delta === 0
+              ? 'Exact tie. Consistency is still a skill.'
+              : delta + ' more. My standards clearly went up.',
+        ]
+      : [
+          'I asked AI to stop there',
+          fmt(d.pleas) + '×',
+          '“Don’t change anything else.”',
+          d.exact
+            ? d.exact === 1
+              ? 'I added “please” once. Manners still matter.'
+              : 'I even said “please” ' + count(d.exact, 'time') + '. Manners still matter.'
+            : d.pleas
+              ? 'A full legal disclaimer for a one-line fix.'
+              : 'No scope reminders logged. Living dangerously.',
+        ]
   const reveal = [
     contest ? 'My challenge code is below' : 'Built on vibes.',
     titles[d.persona],
@@ -176,7 +186,7 @@ export function chapters(d) {
     'Clone the repo. Open it in your coding agent and ask',
     '“Make my Vibe Wrapped.”',
   ]
-  return [origin, rhythm, battle, edits, boundaries, reveal, outro]
+  return [origin, rhythm, battle, edits, boundaries, ...extraSlides(d), reveal, outro]
 }
 
 const sprites = {
@@ -315,10 +325,18 @@ export async function prepare(d) {
         : 'No tiny edits in sight. Even the pixels got a day off.',
     ]
   const accent = cast[d.persona][1]
-  const colors = [accent, '#aaceff', '#ffa895', '#ffdc6f', '#ffbcdc', accent, '#c7acff'].map((c) => [
-    c,
-    ink,
-  ])
+  const colors = [
+    accent,
+    '#aaceff',
+    '#ffa895',
+    '#ffdc6f',
+    '#ffbcdc',
+    '#ffb373',
+    '#8de6d1',
+    '#baaaff',
+    accent,
+    '#c7acff',
+  ].map((c) => [c, ink])
   const character = new Image()
   character.src = strips[d.persona]
   await Promise.all([
@@ -338,7 +356,8 @@ export function draw(ctx, scene, index, t) {
   const { slides, colors, d, character } = scene
   const [lead, num, unit, comment] = slides[index]
   const [bg] = colors[index]
-  const edge = index === 0 || index === 5
+  const reveal = index === slides.length - 2
+  const edge = index === 0 || reveal
   const wave = Math.sin(t * Math.PI * 2)
   const entry = index === 0 ? 1 : pop(t + 0.1)
   ctx.save()
@@ -435,7 +454,44 @@ export function draw(ctx, scene, index, t) {
     label(slides[index][4], 178, 504, 22, 289, 'Tight', 870, '#6332d6')
   } else {
     label(recapYear(d), 338, 60, 14, 147, 'Pixel', 400, ink, 'right')
-    if (!edge) {
+    const check = index === 4 && scopeScore(d)
+    if (check) {
+      ctx.save()
+      ctx.translate(180, 139)
+      ctx.scale(entry, entry)
+      label('“Please don’t change', 0, -19, 33, 322, 'Tight', 900)
+      label('anything else.”', 0, 18, 37, 313, 'Tight', 900, '#5923bf')
+      ctx.restore()
+      // Let the request land one beat before revealing the outcome.
+      function counter(x, delay, icon, value, title, color) {
+        const scale = pop(t - delay)
+        if (scale <= 0) return
+        ctx.save()
+        ctx.translate(x, 322)
+        ctx.scale(scale, scale)
+        panel(-74, -112, 148, 224, color)
+        sprite(icon, 0, -57 + wave * 3, 5)
+        label(value, 0, 23, 55, 126, 'Tight', 900)
+        label(title, 0, 79, 18, 130, 'DM', 850)
+        ctx.restore()
+      }
+      counter(96, 0.12, 'lock', fmt(d.pleas) + '×', 'I asked', cream)
+      counter(
+        264,
+        0.62,
+        check.changed ? 'bug' : 'trophy',
+        check.value,
+        'AI changed more',
+        check.changed ? '#ffdd6d' : '#8aebc8',
+      )
+      shine(179, 215, 3)
+      shine(181, 425, 2)
+    } else if (index >= 5 && !reveal) {
+      const tools = { ctx, box, panel, label, sprite, shine, t, pop }
+      if (index === 5) receipt(tools, slides[index], d.expensivePhrase)
+      if (index === 6) snapshot(tools)
+      if (index === 7) cemetery(tools, d.neverRevisited)
+    } else if (!edge) {
       for (const [x, y, k] of [
         [42, 320, 3],
         [308, 385, 4],
@@ -500,7 +556,7 @@ export function draw(ctx, scene, index, t) {
       const pose = Math.floor(t * 8) % frameCount
       ctx.drawImage(character, pose * 160, 0, 160, 104, 24, 254, 308, 200)
       for (let i = 0; i < 4; i++) shine([96, 279, 233, 45][i], 268 + [0, 31, 7, 54][i], 1)
-      if (index === 5) {
+      if (reveal) {
         for (let i = 0; i < 23; i++) {
           const y = (i * 91 + t * 70) % 660
           const x = (i % 2 ? 1 : 337) + ((i * 53) % 17)
@@ -508,26 +564,29 @@ export function draw(ctx, scene, index, t) {
         }
       }
     }
-    ctx.save()
-    ctx.translate(180, 167)
-    ctx.scale(entry, entry)
-    label(lead, 0, -64, 20, 315, 'DM', 800)
-    const digits =
-      /^[0-9,]+$/.test(num) && !edge && t < 0.7
-        ? fmt(Math.round(Number(num.replaceAll(',', '')) * (1 - (1 - t / 0.7) ** 3)))
-        : num
-    label(digits, 0, -3, index === 5 ? 46 : 76, 315, 'Tight', 900)
-    label(unit, 0, 54, index === 5 ? 20 : 21, 320, index === 5 ? 'Pixel' : 'DM', index === 5 ? 400 : 820)
-    ctx.restore()
-    const offset = index === 0 ? 0 : (1 - pop(t - 0.15)) * 32
+    if (!check) {
+      ctx.save()
+      ctx.translate(180, 167)
+      ctx.scale(entry, entry)
+      label(lead, 0, -64, 20, 315, 'DM', 800)
+      const digits =
+        /^[0-9,]+$/.test(num) && !edge && t < 0.7
+          ? fmt(Math.round(Number(num.replaceAll(',', '')) * (1 - (1 - t / 0.7) ** 3)))
+          : num
+      label(digits, 0, -3, reveal ? 46 : num.length > 7 && index === 5 ? 60 : 76, 315, 'Tight', 900)
+      label(unit, 0, 54, reveal ? 20 : 21, 320, reveal ? 'Pixel' : 'DM', reveal ? 400 : 820)
+      ctx.restore()
+    }
+    const offset = index === 0 ? 0 : (1 - pop(t - (check ? 0.92 : 0.15))) * 32
     ctx.save()
     ctx.translate(0, offset)
+    if (check) ctx.globalAlpha = clamp((t - 0.92) * 4)
     panel(20, 473, 316, 82)
     paragraph(comment, 515)
     ctx.restore()
   }
   label(
-    d.handle ? '@' + d.handle : index === 5 ? 'YOUR TURN' : '#VibeWrapped',
+    d.handle ? '@' + d.handle : reveal ? 'YOUR TURN' : '#VibeWrapped',
     23,
     578,
     13,
@@ -537,6 +596,6 @@ export function draw(ctx, scene, index, t) {
     ink,
     'left',
   )
-  label('0' + (index + 1) + ' / 0' + slides.length, 337, 578, 13, 80, 'Pixel', 400, ink, 'right')
+  label(slideCounter(index), 337, 578, 13, 80, 'Pixel', 400, ink, 'right')
   ctx.restore()
 }

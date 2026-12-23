@@ -6,6 +6,7 @@ import {
   sampleData,
   cast,
   cardInfo,
+  scopeScore,
   caption,
   persona,
   code,
@@ -17,17 +18,66 @@ import { chapters } from '../public/scenes.js'
 import { poster, matchup } from '../public/poster.js'
 
 const example = sampleData[3]
-test('Each sample earns its own card and all three modes include three valid stats', () => {
+test('Each sample earns its own card and all three modes include the expected stats', () => {
   assert.equal(cast.length, 8)
   for (const d of sampleData) {
     assert.equal(persona(d), d.persona)
     const data = parseReport(JSON.stringify(d))
     for (const mode of [0, 1, 2]) {
       const x = { ...data, mode }
-      assert.equal(cardInfo(x).tiles.length, 3)
+      assert.equal(cardInfo(x).tiles.length, mode === 1 ? 4 : 3)
       assert.doesNotMatch(poster(x) + caption(x), /undefined|NaN/)
-      assert.equal(chapters(x).length, 7)
+      assert.equal(chapters(x).length, 10)
     }
+  }
+})
+test('Extra edits appear beside reminders in cards, in the story and in captions', () => {
+  const d = { ...example, mode: 1, pleas: 47, pleasChecked: 47, changedAnyway: 39 }
+  assert.deepEqual(
+    cardInfo(d)
+      .tiles.slice(-2)
+      .map((t) => t.value),
+    ['47×', '39×'],
+  )
+  assert.match(caption(d), /47×.*39×/)
+  assert.match(poster(d), /AI changed more/)
+  for (const mode of [0, 1, 2]) {
+    const slide = chapters({ ...d, mode })[4]
+    assert.match(slide[1], /47×/)
+    assert.match(slide[2], /39×/)
+    assert.match(slide[3], /83%/)
+  }
+  const clean = { ...d, changedAnyway: 0 }
+  assert.equal(scopeScore(clean).value, '0×')
+  assert.match(chapters(clean)[4][3], /listened/)
+  const partial = { ...d, pleasChecked: 20, changedAnyway: 5 }
+  assert.equal(scopeScore(partial).value, '5/20')
+  assert.match(chapters(partial)[4][3], /20 of 47/)
+  assert.match(caption(partial), /5\/20 checked/)
+  assert.doesNotMatch(chapters(partial)[4][3], /%/)
+})
+test('Scope checks accept old summaries and require consistent evidence counts', () => {
+  const parse = (pleasChecked, changedAnyway) =>
+    parseReport(JSON.stringify({ ...example, pleas: 3, pleasChecked, changedAnyway }))
+  for (const d of [parse(), parse(null, null), parse(0, null)]) {
+    assert.equal(scopeScore(d), null)
+    assert.doesNotMatch(poster({ ...d, mode: 1 }), /AI changed more/)
+    assert.doesNotMatch(caption({ ...d, mode: 1 }), /listened/)
+  }
+  assert.equal(parse(2, 0).changedAnyway, 0)
+  assert.equal(parse(3, 3).changedAnyway, 3)
+  for (const pair of [
+    [4, 1],
+    [3, 4],
+    [2, -1],
+    [3, 0.5],
+    [1, null],
+    [null, 1],
+    [0, 0],
+    [null, 0],
+    [true, 1],
+  ]) {
+    assert.throws(() => parse(...pair))
   }
 })
 test('Characters have distinct hooks and invitations, and quick posts preserve scope and credit', () => {
@@ -40,7 +90,7 @@ test('Characters have distinct hooks and invitations, and quick posts preserve s
       const quick = caption(d, true, true)
       if (mode !== 2) {
         hooks.add(cardInfo(d).headline)
-        assert.ok(full.includes(chapters(d)[5][3]))
+        assert.ok(full.includes(chapters(d).at(-2)[3]))
         assert.ok(quick.includes('?'))
       } else {
         assert.ok(quick.includes(code(d)))
@@ -61,13 +111,13 @@ test('Characters have distinct hooks and invitations, and quick posts preserve s
   }
   assert.equal(hooks.size, 16)
 })
-test('Challenge stories open with the exact chosen score and keep the same code on slide six', () => {
+test('Challenge stories open with the exact chosen score and keep the same code on slide nine', () => {
   const profile = { ...example, mode: 2 }
   for (const [metric, value] of Object.entries(scores(profile))) {
     const d = { ...profile, metric }
     const scenes = chapters(d)
     assert.equal(scenes[0][1], value.toLocaleString('en'))
-    assert.equal(scenes[5][2], code(d))
+    assert.equal(scenes.at(-2)[2], code(d))
     assert.ok(caption(d, false, true).includes(code(d)))
   }
 })
@@ -134,7 +184,7 @@ test('Challenge codes contain one stat and metadata, and handle equal, zero, and
     assert.equal(other.value, value)
     assert.equal(compare(d, id).difference, 0)
     assert.ok(caption(d).includes(id))
-    assert.ok(chapters(d)[5].includes(id))
+    assert.ok(chapters(d).at(-2).includes(id))
     assert.ok(poster(d).includes(id))
   }
   const friend = code({ ...example, metric: 'B' })

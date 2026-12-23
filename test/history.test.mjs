@@ -49,6 +49,62 @@ test('Phrase detection separates literal occurrences from variants', () => {
   assert.equal(classify('No, still broken!').correction, true)
   assert.equal(classify('Please update tests').plea, false)
 })
+test('A reminder counts once per turn, even with an admission and several complaints', async (t) => {
+  const { roots, save } = await setup(t)
+  const ask = user('Fix the label. Please don’t change anything else.')
+  await save(join(roots.codex[0], 'rollout-guard.jsonl'), [
+    ask,
+    event(0, 'agent_message', { message: 'I changed styles outside the requested scope.' }),
+    event(0, 'task_complete', { last_agent_message: 'I changed styles outside the requested scope.' }),
+    user('Why did you change the header too?'),
+    user('You modified the footer too!'),
+    ask,
+    user('Why did you edit the sidebar as well?'),
+    ask,
+    user('Thanks for leaving everything else alone.'),
+    ask,
+    user('Can you change the sidebar too?'),
+    ask,
+    user('Still broken. Try again.'),
+    ask,
+    event(0, 'agent_message', { message: 'I could change the footer too.' }),
+    event(0, 'agent_message', { message: 'I changed nothing outside the requested scope.' }),
+    user('Can you check if you changed the sidebar too?'),
+  ])
+  await save(join(roots.codex[1], 'rollout-unrelated.jsonl'), [
+    user('Why did you change the header too?'),
+  ])
+  const d = await scan({ agents: ['codex'], year: 2025 }, roots)
+  assert.equal(d.pleas, 6)
+  assert.equal(d.pleasChecked, 3)
+  assert.equal(d.changedAnyway, 2)
+  assert.doesNotMatch(JSON.stringify(d), /sidebar|styles|label/)
+})
+test('Local scanner distinguishes unverified requests from a confirmed zero', async (t) => {
+  const { roots, save } = await setup(t)
+  const request = 'Fix the title and leave everything else alone.'
+  await save(join(roots.claude[0], 'project', 'sample.jsonl'), [
+    { type: 'user', timestamp: time(), message: { content: request } },
+    {
+      type: 'assistant',
+      timestamp: time(1),
+      message: { content: [{ type: 'tool_use', text: 'I edited code without approval.' }] },
+    },
+    { type: 'user', timestamp: time(2), message: { content: 'Thanks.' } },
+  ])
+  const unknown = await scan({ agents: ['claude'], year: 2025 }, roots)
+  assert.equal(unknown.pleas, 1)
+  assert.equal(unknown.pleasChecked, null)
+  assert.equal(unknown.changedAnyway, null)
+  await save(join(roots.gemini[0], 'project', 'chats', 'session-scope.jsonl'), [
+    { type: 'user', timestamp: time(), content: request },
+    { type: 'gemini', timestamp: time(1), content: 'Done.' },
+    { type: 'user', timestamp: time(2), content: 'You only changed what I asked.' },
+  ])
+  const clean = await scan({ agents: ['gemini'], year: 2025 }, roots)
+  assert.equal(clean.pleasChecked, 1)
+  assert.equal(clean.changedAnyway, 0)
+})
 test('Codex deduplicates token events, excludes cached reads, ignores nested agents and caps idle time', async (t) => {
   const { roots, save } = await setup(t)
   const path = join(roots.codex[0], '2025', '02', '01')
@@ -121,6 +177,79 @@ test('Gemini JSON and JSONL support, missing usage, streak and malformed records
   assert.equal(data.tiny, 2)
   assert.equal(data.tokens, 16)
   assert.equal(data.measured, 1)
+})
+test('Measured phrase totals, screenshot evidence and return visits stay anonymous across agents', async (t) => {
+  const { roots, save } = await setup(t)
+  const project = '/PRIVATE/new-app'
+  const metadata = (cwd) => ({ type: 'session_meta', payload: { cwd } })
+  await save(join(roots.codex[0], 'rollout-project.jsonl'), [
+    metadata(project),
+    user('Build me a new app'),
+    event(1, 'user_message', {
+      message: 'Make it look better',
+      local_images: ['PRIVATE/Screenshot 1.png', 'PRIVATE/Screenshot 2.png'],
+    }),
+    event(2, 'token_count', usage),
+    event(2, 'token_count', usage),
+    event(3, 'user_message', { message: 'fix this', images: ['PRIVATE/photo.jpg'] }),
+    event(4, 'token_count', { info: { last_token_usage: { input_tokens: 20, output_tokens: 50 } } }),
+    event(5, 'user_message', { message: 'Make it look better' }),
+  ])
+  await save(join(roots.claude[0], 'p', 'thread.jsonl'), [
+    {
+      type: 'user',
+      timestamp: time(0, 2),
+      cwd: project,
+      message: {
+        content: [
+          { type: 'text', text: 'Improve the design' },
+          { type: 'image', filename: 'Screenshot3.png' },
+        ],
+      },
+    },
+    {
+      type: 'assistant',
+      timestamp: time(1, 2),
+      message: { usage: { input_tokens: 5, output_tokens: 15 } },
+    },
+  ])
+  await save(
+    join(roots.gemini[0], 'project', 'chats', 'session-app.json'),
+    JSON.stringify({
+      projectHash: 'PRIVATE-other',
+      messages: [{ type: 'user', timestamp: time(1), content: 'Create a new website' }],
+    }),
+  )
+  await save(join(roots.codex[1], 'rollout-recent.jsonl'), [
+    metadata('PRIVATE-recent'),
+    { ...user('Build a new app'), timestamp: '2025-12-24T08:30:00Z' },
+  ])
+  const d = await scan({ agents: Object.keys(roots), year: 2025 }, roots)
+  assert.equal(d.expensivePhrase, 'polish')
+  assert.equal(d.expensivePhraseTokens, 110)
+  assert.equal(d.expensivePhraseCount, 2)
+  assert.equal(d.screenshots, 3)
+  assert.equal(d.projectsStarted, 2)
+  assert.equal(d.neverRevisited, 1)
+  assert.doesNotMatch(JSON.stringify(d), /PRIVATE|Make it look better|Screenshot3/)
+})
+test('Text-only mentions and sessions without linked usage do not create new facts', async (t) => {
+  const { roots, save } = await setup(t)
+  await save(join(roots.codex[0], 'rollout-unknown.jsonl'), [
+    user('Build me an app'),
+    user('Where is my screenshot?'),
+    user('Try again.'),
+  ])
+  const d = await scan({ agents: ['codex'], year: 2025 }, roots)
+  for (const key of [
+    'expensivePhrase',
+    'expensivePhraseTokens',
+    'expensivePhraseCount',
+    'screenshots',
+    'projectsStarted',
+    'neverRevisited',
+  ])
+    assert.equal(d[key], null)
 })
 test('Local API rejects cross-site requests and arbitrary paths and returns only aggregates', async (t) => {
   const { roots, save } = await setup(t)

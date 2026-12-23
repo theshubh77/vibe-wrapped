@@ -191,15 +191,42 @@ export function compare(d, str) {
 }
 const currentYear = new Date().getFullYear()
 export const recapYear = (d) => String(d.year === 'All time' ? currentYear : d.year)
+// Synthetic examples for the gallery and demo only.
+const storyExamples = [
+  ['polish', 82, 1318000, 324, 18, 9],
+  ['build', 16, 856042, 37, 4, 0],
+  ['fix', 139, 1824200, 419, 11, 3],
+  ['polish', 73, 1284392, 486, 14, 9],
+  ['build', 52, 1752380, 123, 29, 20],
+  ['continue', 84, 533170, 64, 6, 1],
+  ['undo', 47, 363100, 215, 5, 2],
+  ['speed', 37, 231816, 42, 8, 4],
+].map(
+  ([
+    expensivePhrase,
+    expensivePhraseCount,
+    expensivePhraseTokens,
+    screenshots,
+    projectsStarted,
+    neverRevisited,
+  ]) => ({
+    expensivePhrase,
+    expensivePhraseCount,
+    expensivePhraseTokens,
+    screenshots,
+    projectsStarted,
+    neverRevisited,
+  }),
+)
 export const sampleData = [
-  [1847, 254, 342, 296, 128, 49, 38, 153, 15, 24, 78, 13],
-  [964, 163, 73, 143, 42, 13, 9, 107, 16, 5, 31, 6],
-  [2919, 472, 196, 651, 216, 92, 51, 231, 14, 18, 122, 20],
-  [2468, 384, 162, 301, 84, 27, 38, 196, 1, 17, 86, 24],
-  [1311, 216, 116, 151, 37, 9, 12, 141, 12, 34, 71, 33],
-  [1829, 354, 145, 185, 55, 34, 93, 204, 17, 9, 99, 18],
-  [1420, 281, 82, 170, 212, 91, 17, 134, 18, 7, 46, 14],
-  [1205, 185, 97, 222, 64, 24, 23, 118, 6, 12, 52, 9],
+  [1847, 254, 342, 296, 128, 49, 38, 153, 15, 24, 78, 13, 31],
+  [964, 163, 73, 143, 42, 13, 9, 107, 16, 5, 31, 6, 6],
+  [2919, 472, 196, 651, 216, 92, 51, 231, 14, 18, 122, 20, 48],
+  [2468, 384, 162, 301, 84, 27, 38, 196, 1, 17, 86, 24, 23],
+  [1311, 216, 116, 151, 37, 9, 12, 141, 12, 34, 71, 33, 12],
+  [1829, 354, 145, 185, 55, 34, 93, 204, 17, 9, 99, 18, 9],
+  [1420, 281, 82, 170, 212, 91, 17, 134, 18, 7, 46, 14, 69],
+  [1205, 185, 97, 222, 64, 24, 23, 118, 6, 12, 52, 9, 0],
 ].map(
   (
     [
@@ -215,9 +242,11 @@ export const sampleData = [
       projects,
       bugsFixed,
       features,
+      changedAnyway,
     ],
     i,
   ) => ({
+    ...storyExamples[i],
     year: currentYear,
     persona: i,
     prompts,
@@ -226,6 +255,8 @@ export const sampleData = [
     corrections,
     pleas,
     exact,
+    pleasChecked: pleas,
+    changedAnyway,
     streak,
     days,
     hour,
@@ -286,13 +317,51 @@ export function challenge(d) {
     M: score + '. Who talks more?',
   }[key]
 }
+// A reminder can cover multiple files, but only counts once. For incomplete
+// evidence, keep the actual denominator attached to the number.
+export function scopeScore(d) {
+  const { pleas, pleasChecked: checked, changedAnyway: changed } = d
+  if (!checked || changed == null) return null
+  const complete = checked === pleas
+  const ratio = fmt(changed) + '/' + fmt(checked)
+  const note = !complete
+    ? 'I could check ' +
+      fmt(checked) +
+      ' of ' +
+      fmt(pleas) +
+      ' requests. AI changed more on ' +
+      fmt(changed) +
+      '.'
+    : !changed
+      ? 'It actually listened. I’m framing this.'
+      : changed === pleas
+        ? 'Every. Single. Time. Apparently “else” was a feature request.'
+        : percent(changed, checked) + ' of the time, “nothing else” came with extras.'
+  const line =
+    '“Don’t change anything else.” ' +
+    fmt(pleas) +
+    '×. ' +
+    (complete
+      ? changed
+        ? 'AI changed more ' + fmt(changed) + '× anyway.'
+        : 'It actually listened every time.'
+      : 'Extra edits on ' + ratio + ' checked requests.')
+  return { changed, checked, complete, note, line, value: complete ? fmt(changed) + '×' : ratio }
+}
+
 export function cardInfo(d) {
   const mode = d.mode || 0,
     all = scores(d)
-  let tiles = []
+  const check = scopeScore(d)
+  const limit = mode === 1 && check && d.seconds > 0 && d.tokens > 0 ? 4 : 3
+  const tiles = []
   const add = (value, label, icon) => {
-    if (value != null && tiles.length < 3 && !tiles.some((t) => t.label === label))
+    if (value != null && tiles.length < limit && !tiles.some((t) => t.label === label))
       tiles.push({ value: String(value), label, icon })
+  }
+  function reminders() {
+    add(compact(d.pleas) + '×', '“Nothing else”', 'N')
+    if (check) add(check.value, 'AI changed more', 'X')
   }
   const metric = (k) => {
     if (all[k]) add(compact(all[k]) + (k === 'S' ? 'd' : ''), metrics[k][0], k)
@@ -301,13 +370,13 @@ export function cardInfo(d) {
     if (d.seconds != null && d.seconds > 0) add('~' + duration(d.seconds), 'AI debates', 'C')
     if (d.tokens != null && d.tokens > 0)
       add(compact(d.tokens), d.measured < d.tiny ? 'Known tokens' : 'Tiny fix tokens', 'T')
-    if (d.pleas) add(compact(d.pleas) + '×', '“Nothing else”', 'N')
+    if (d.pleas) reminders()
     ;['C', 'T', 'M'].forEach(metric)
   } else {
     if (mode === 2) metric(pick(d))
     if (d.persona === 0) metric('T')
     if (d.persona === 2) metric('C')
-    if (d.persona === 6) add(compact(d.pleas) + '×', '“Nothing else”', 'N')
+    if (d.persona === 6) reminders()
     if (d.persona === 4) metric('P')
     if (d.persona === 5) metric('S')
     if ([3, 7].includes(d.persona) && d.hour != null) add(clock(d.hour), 'Peak hour', 'H')
@@ -361,7 +430,7 @@ function highlights(d) {
     'My busiest coding hour was ' + clock(d.hour) + '.',
     plural(d.projects ?? 0, 'project') + ' and counting.',
     fmt(d.streak ?? 0) + ' days in a row.',
-    'I asked AI to leave the rest alone ' + fmt(d.pleas) + '×.',
+    scopeScore(d)?.line ?? 'I asked AI to leave the rest alone ' + fmt(d.pleas) + '×.',
     'My busiest coding hour was ' + clock(d.hour) + '.',
   ][d.persona]
   const lines = [signature, outcome]
@@ -388,7 +457,9 @@ function roastStats(d) {
         : fmt(d.tiny) + (d.tiny === 1 ? ' tiny fix' : ' tiny fixes')
     lines.push(compact(d.tokens) + (d.tokens === 1 ? ' token' : ' tokens') + ' on ' + fixes + '.')
   }
-  if (d.pleas) lines.push('I asked AI to leave the rest alone ' + fmt(d.pleas) + '×.')
+  const check = scopeScore(d)
+  if (check) lines.unshift(check.line)
+  else if (d.pleas) lines.push('I asked AI to leave the rest alone ' + fmt(d.pleas) + '×.')
   if (!lines.length) lines.push(plural(d.prompts, 'prompt') + ' later, here we are.')
   return lines
 }

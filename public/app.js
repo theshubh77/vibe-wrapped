@@ -1,3 +1,4 @@
+import { phrases } from './story-stats.js'
 import { prompt as agentPrompt, parseReport } from './import.js'
 import { poster, render, matchup, themes, stats } from './poster.js'
 import {
@@ -8,6 +9,7 @@ import {
   why,
   caption,
   recapYear,
+  scopeScore,
   scope,
   modes,
   code,
@@ -144,7 +146,7 @@ $('how').onclick = () => {
  </ol>
  <details><summary>How accurate are the numbers?</summary>
  <p>Your agent interprets the conversations it can access. The optional built-in scanner uses English phrases. Argument time counts agent activity following corrections like “try again,” with gaps capped at five minutes. Tiny fixes are short requests about things like CSS, labels, or typos. We add reported tokens for those turns, excluding cached reads when available. Missing usage can undercount the total.</p>
- <p>The boundary count includes prompts asking the agent to leave other things alone. The breakdown also shows the exact phrase count.</p></details>
+ <p>“Don’t change anything else” includes similar requests. We count each request once if AI made an unrelated edit anyway. If only some outcomes can be verified, the second number shows how many of those checked had extra edits.</p></details>
  <button class="btn primary full" id="got">Got it</button>`,
   )
 }
@@ -354,6 +356,15 @@ if (location.hash === '#import') {
     .catch(choose)
 }
 function breakdown(d) {
+  const check = scopeScore(d)
+  const explanation = !d.pleas
+    ? 'No requests to leave the rest alone.'
+    : !check
+      ? 'Outcome unknown. Run the latest agent prompt to check for extra edits.'
+      : (check.complete
+          ? 'All ' + fmt(d.pleas) + ' checked.'
+          : fmt(check.checked) + ' of ' + fmt(d.pleas) + ' checked.') +
+        ' Each request counts once, even if AI changed several unrelated files.'
   const rows = [
     ['Human prompts', fmt(d.prompts)],
     ['Coding sessions', fmt(d.sessions)],
@@ -369,13 +380,23 @@ function breakdown(d) {
       : []),
     ['Estimated debate time', stats(d)[0][1]],
     ['Tiny fixes', d.tiny],
+    ['Most expensive sentence (paraphrased)', phrases[d.expensivePhrase]?.[0]],
+    ['Measured requests for that phrase', d.expensivePhraseCount],
+    ['Tokens for those requests', d.expensivePhraseTokens == null ? null : fmt(d.expensivePhraseTokens)],
+    ['Screenshots sent', d.screenshots],
+    ['Projects started at least 30 days ago', d.projectsStarted],
+    ['No recorded return', d.neverRevisited],
     ['Tokens on tiny fixes', d.tokens == null ? null : fmt(d.tokens)],
-    ['Scope reminders', d.pleas],
     ['Exact “please don’t change anything else”', d.exact],
   ]
   show(
     'Why this card?',
     `<p>${why(d)}</p><p>${cast[d.persona][3]}</p>
+ <div class="plea-pair">
+   <div><b>${fmt(d.pleas)}×</b><span>“Don’t change anything else”</span></div>
+   <div><b>${check?.value ?? '—'}</b><span>AI changed more anyway</span></div>
+ </div>
+ <p class="note">${explanation}</p>
  <div class="breakdown">${rows.map(([key, value]) => `<div><span>${key}</span><b>${value ?? '-'}</b></div>`).join('')}</div>
  <p>${scope(d)} · Dashes mean unavailable. ${d.measured != null ? 'Usage totals cover ' + d.measured + ' of ' + d.tiny + ' tiny fixes.' : ''} Time and intent are estimates. Wins depend on evidence in the history.</p>
  <button id="got" class="btn primary full">Done</button>`,

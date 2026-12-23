@@ -122,6 +122,82 @@ const song = [
       [12, 81, 2],
     ],
   ],
+  // Six bars for the receipt, screenshot and cemetery. The short notes
+  // give way to a minor-key break just before the main hook comes back.
+  [
+    38,
+    [62, 66, 69, 76],
+    [
+      [0, 78, 1],
+      [2, 78, 1],
+      [4, 81, 2],
+      [7, 78, 1],
+      [8, 74, 2],
+      [11, 76, 1],
+      [12, 78, 3],
+    ],
+  ],
+  [
+    37,
+    [61, 64, 69, 71],
+    [
+      [0, 76, 2],
+      [2, 73, 1],
+      [4, 76, 2],
+      [7, 81, 1],
+      [8, 76, 2],
+      [11, 73, 1],
+      [12, 69, 2],
+    ],
+  ],
+  [
+    31,
+    [55, 59, 62, 66],
+    [
+      [0, 71, 2],
+      [3, 74, 1],
+      [4, 79, 2],
+      [7, 83, 1],
+      [9, 81, 2],
+      [12, 79, 2],
+      [15, 78, 1],
+    ],
+  ],
+  [
+    42,
+    [62, 66, 69, 74],
+    [
+      [0, 78, 3],
+      [4, 74, 1],
+      [6, 78, 1],
+      [8, 81, 2],
+      [11, 78, 1],
+      [12, 74, 3],
+    ],
+  ],
+  [
+    35,
+    [59, 62, 66, 69],
+    [
+      [0, 71, 4],
+      [6, 74, 2],
+      [8, 73, 2],
+      [12, 66, 3],
+    ],
+  ],
+  [
+    33,
+    [57, 61, 64, 67],
+    [
+      [0, 69, 2],
+      [4, 73, 2],
+      [7, 76, 2],
+      [10, 79, 1],
+      [11, 78, 1],
+      [12, 76, 1],
+      [14, 73, 1],
+    ],
+  ],
   [38, [62, 66, 69, 76], hook],
   [
     35,
@@ -213,13 +289,13 @@ export function soundtrack() {
   }
   for (const [bar, [root, chord, melody]] of song.entries()) {
     const offset = bar * 16
-    const bridge = bar === 8 || bar === 9
+    const bridge = bar === 8 || bar === 9 || bar === 14 || bar === 15
     const last = bar === song.length - 1
     for (const [at, key, len] of melody) {
       const start = offset + at
       pulse(start, key, len * 0.91, 0.305, bar % 4 === 2 ? 0.25 : 0.5)
       pulse(start + 1.5, key, len * 0.68, 0.061, 0.25)
-      if (bar === 10 || bar === 11 || last) pulse(start, key - 12, len * 0.86, 0.11, 0.5)
+      if (bar === 16 || bar === 17 || last) pulse(start, key - 12, len * 0.86, 0.11, 0.5)
     }
     // The second pulse plays a fast broken chord between phrases.
     for (const at of last ? [0, 6] : bridge ? [0, 4, 8, 12] : [2, 6, 10, 14]) {
@@ -258,7 +334,7 @@ export function soundtrack() {
       pulse(offset + beat, 54, 0.42, 0.21, 0.5)
     }
     for (let i = 0; i < 16; i += bridge ? 4 : 2) hiss(offset + i, false, i % 4 === 0 ? 0.043 : 0.078)
-    if ([3, 7, 9, 13].includes(bar)) {
+    if ([3, 7, 9, 13, 15, 19].includes(bar)) {
       for (const beat of [13, 14, 15]) hiss(offset + beat, true, (beat - 12) * 0.05)
     }
   }

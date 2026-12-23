@@ -1,6 +1,17 @@
 import { portraits } from './pixels.js'
 import { ink, cream, heart, mark, icons } from './art.js'
-import { cast, cardInfo, code, recapYear, titles, compact, duration, fmt, scoreUnit } from './profile.js'
+import {
+  cast,
+  cardInfo,
+  code,
+  recapYear,
+  scopeScore,
+  titles,
+  compact,
+  duration,
+  fmt,
+  scoreUnit,
+} from './profile.js'
 export { titles, compact, duration } from './profile.js'
 export const themes = [
   ['#bb9bff', 'Lilac'],
@@ -15,6 +26,7 @@ export function stats(d) {
     ['Arguing with AI', d.seconds == null ? 'N/A' : duration(d.seconds)],
     ['Tokens on tiny fixes', d.tokens == null ? 'N/A' : compact(d.tokens)],
     ['“Don’t change anything else”', fmt(d.pleas) + '×'],
+    ['AI changed more anyway', scopeScore(d)?.value ?? 'Unknown'],
   ]
 }
 const esc = (str) =>
@@ -58,6 +70,12 @@ const art = (id, x, y, w, h) =>
   `<image x="${x}" y="${y}" width="${w}" height="${h}" xlink:href="${portraits[id]}" preserveAspectRatio="none" style="image-rendering:pixelated"/>`
 export function poster(d, theme) {
   const { tiles, headline } = cardInfo(d)
+  const four = tiles.length === 4
+  const column = 360 / tiles.length
+  const separators = tiles
+    .slice(1)
+    .map((_, i) => 'M' + (20 + column * (i + 1)) + ' 390v57')
+    .join('')
   const color = themes[theme]?.[0] ?? cast[d.persona][1]
   const id = d.persona
   const title = titles[id]
@@ -75,17 +93,17 @@ export function poster(d, theme) {
  <clipPath id="frame${id}"><rect x="14" y="51" width="372" height="407" rx="11"/></clipPath>
  <g clip-path="url(#frame${id})">${art(id, 14, 51, 372, 242)}</g>
  <rect x="14" y="51" width="372" height="407" rx="11" fill="none" stroke="${ink}" stroke-width="2.8"/>
- <path d="M14 293h372M29 380h342M140 390v57M260 390v57" stroke="${ink}" stroke-width="1.7"/>
+ <path d="M14 293h372M29 380h342${separators}" stroke="${ink}" stroke-width="1.7"/>
  ${txt(title, 200, lines.length === 1 ? 337 : 331, lines.length === 1 ? 40 : 36, 1000, 'middle', 329, -0.055)}
  ${lines.map((l, i) => txt(l, 200, lines.length === 1 ? 363 : 352 + i * 17, lines.length === 1 ? 16.5 : 14.5, 600, 'middle', 340, -0.028)).join('')}
  ${tiles
    .map(({ value, label, icon }, i) => {
-     const x = 80 + i * 120,
-       w = Math.min(85, value.length * 14)
+     const x = 20 + (i + 0.5) * column
+     const w = Math.min(column - 34, value.length * (four ? 11 : 14))
      return (
-       place(x - w / 2 - 14, 397, 0.84, icons[icon]) +
-       txt(value, x + 11, 416, 26, 950, 'middle', 81, -0.045) +
-       txt(label, x, 439, 14, 650, 'middle', 108, -0.024)
+       place(x - w / 2 - (four ? 12 : 14), four ? 400 : 397, four ? 0.7 : 0.84, icons[icon]) +
+       txt(value, x + (four ? 9 : 11), 416, four ? 22 : 26, 950, 'middle', column - 34, -0.045) +
+       txt(label, x, 439, four ? 12 : 14, 650, 'middle', column - (four ? 5 : 12), -0.024)
      )
    })
    .join('')}

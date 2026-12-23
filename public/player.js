@@ -1,5 +1,5 @@
 import { draw } from './scenes.js'
-import { durations, starts, slideAt, storySeconds as total } from './timeline.js'
+import { durations, starts, slideAt, slideCounter, storySeconds as total } from './timeline.js'
 import { repository } from './repository.js'
 import { player } from './music.js'
 
@@ -86,7 +86,7 @@ export function mountPlayer(root, scene, autoplay, initial = 0, musicOn = true) 
     if (last !== i) {
       last = i
       root.style.color = scene.colors[i][1]
-      get('.counter').textContent = '0' + (i + 1) + ' / 0' + bars.length
+      get('.counter').textContent = slideCounter(i)
       get('.sr').textContent = scene.slides[i].join('. ')
       get('.repo-link').hidden = i !== bars.length - 1
       get('.before').disabled = i === 0

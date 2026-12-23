@@ -2,9 +2,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { chapters, caption } from '../public/scenes.js'
-import { durations, starts, slideAt, storySeconds } from '../public/timeline.js'
+import { durations, starts, slideAt, slideCounter, storySeconds } from '../public/timeline.js'
 import { soundtrack, rate } from '../public/music.js'
 import { frameCount, strips } from '../public/sprites.js'
+import { sampleData } from '../public/profile.js'
 import { titles } from '../public/poster.js'
 const data = {
   year: 2025,
@@ -46,11 +47,57 @@ test('Scenes use local times, handle singular values, and distinguish missing to
   assert.equal(scenes[3][1], 'N/A')
   assert.equal(scenes[3][2], 'tokens on 1 tiny fix')
   assert.match(scenes[4][3], /“please” once\./)
-  assert.equal(scenes[5][1], titles[data.persona])
+  assert.equal(scenes.at(-2)[1], titles[data.persona])
   const other = chapters({ ...data, tiny: 0, tokens: 0, hour: 12, prompts: 42, sessions: 5 })
   assert.equal(other[0][2], 'prompts in 5 sessions')
   assert.equal(other[1][1], '12 PM')
   assert.equal(other[3][1], '0')
+})
+test('All modes add a safe receipt, screenshot count and project returns before the reveal', () => {
+  for (const mode of [0, 1, 2]) {
+    const d = { ...parseReport(JSON.stringify(sampleData[3])), mode }
+    const slides = chapters(d)
+    assert.equal(slides.length, 10)
+    assert.deepEqual(
+      slides.slice(5, 8).map((s) => s[0]),
+      ['My Most Expensive Sentence', 'The Screenshot Developer', 'The Side Project Cemetery'],
+    )
+    assert.equal(slides[5][1], '1,284,392')
+    assert.equal(slides[5][4], '“Make it look better.”')
+    assert.equal(slides[5][5], '73 requests')
+    assert.equal(slides[6][1], '486')
+    assert.equal(slides[7][1], '9 / 14')
+    assert.equal(slides[8][1], titles[d.persona])
+  }
+})
+test('New story fields reject raw prompts, unpaired totals and impossible project counts', () => {
+  const parse = (overrides) => parseReport(JSON.stringify({ ...sampleData[3], ...overrides }))
+  for (const invalid of [
+    { expensivePhrase: 'PRIVATE SENTENCE' },
+    { expensivePhrase: '__proto__' },
+    { expensivePhraseCount: null },
+    { expensivePhraseTokens: 0 },
+    { expensivePhraseCount: 99999 },
+    { screenshots: -1 },
+    { screenshots: 0.25 },
+    { projectsStarted: 18 },
+    { neverRevisited: 15 },
+    { projectsStarted: null },
+    { neverRevisited: null },
+  ])
+    assert.throws(() => parse(invalid))
+  const legacy = parseReport(JSON.stringify({ ...data, measured: 0 }))
+  assert.equal(legacy.expensivePhrase, null)
+  assert.equal(legacy.screenshots, null)
+  assert.equal(legacy.neverRevisited, null)
+  assert.doesNotMatch(
+    JSON.stringify(chapters(legacy).slice(5, 8)),
+    /undefined|Screenshot Developer|Expensive Sentence|Cemetery|N\/A/,
+  )
+  const zeroes = chapters(parse({ screenshots: 0, neverRevisited: 0 }))
+  assert.equal(zeroes[6][1], '0')
+  assert.equal(zeroes[7][1], '0 / 14')
+  assert.match(zeroes[7][3], /went back/)
 })
 test('Social captions label demos and contain only expected recap values', () => {
   const text = caption({ ...data, raw: 'SENSITIVE', mode: 1, tokens: 2400000, pleas: 13 }, true)
@@ -72,14 +119,18 @@ test('Each story ends with a scannable invitation and a link in the caption', ()
     assert.ok(caption(example).includes('https://' + url))
   }
 })
-test('Six four-second scenes lead into six seconds to scan the code', () => {
+test('Nine four-second scenes lead into six seconds to scan the code', () => {
   assert.equal(chapters(data).length, durations.length)
-  assert.equal(storySeconds, 30)
-  assert.deepEqual(starts, [0, 4, 8, 12, 16, 20, 24])
+  assert.equal(storySeconds, 42)
+  assert.deepEqual(starts, [0, 4, 8, 12, 16, 20, 24, 28, 32, 36])
   assert.equal(slideAt(23.99), 5)
   assert.equal(slideAt(24), 6)
-  assert.equal(slideAt(28), 6)
-  assert.equal(slideAt(storySeconds), 6)
+  assert.equal(slideAt(28), 7)
+  assert.equal(slideAt(32), 8)
+  assert.equal(slideAt(36), 9)
+  assert.equal(slideAt(storySeconds), 9)
+  assert.equal(slideCounter(0), '01 / 10')
+  assert.equal(slideCounter(9), '10 / 10')
 })
 test('Every character has a full strip of 160 × 104 animation frames', () => {
   assert.equal(strips.length, titles.length)
@@ -91,7 +142,7 @@ test('Every character has a full strip of 160 × 104 animation frames', () => {
   }
 })
 
-test('The 8-bit soundtrack covers all seven scenes and ends on silence', () => {
+test('The 8-bit soundtrack covers all ten scenes and ends on silence', () => {
   const track = soundtrack()
   assert.equal(track.length, storySeconds * rate)
   assert.ok(track.every((sample) => Math.abs(sample) < 1 && Number.isInteger(sample * 128)))

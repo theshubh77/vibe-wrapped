@@ -1759,6 +1759,38 @@ select {
 .hint {
   font-size: 13px;
 }
+.plea-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  margin-top: 20px;
+  border: 2px solid var(--text);
+  border-radius: 13px;
+  box-shadow: 2px 3px var(--text);
+  background: #ebe4ff;
+}
+.plea-pair > div {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  min-width: 0;
+  padding: 14px 8px;
+  text-align: center;
+  gap: 5px;
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.plea-pair > div + div {
+  background: #ffdf88;
+  border-left: 2px solid var(--text);
+}
+.plea-pair b {
+  font:
+    900 clamp(26px, 6vw, 36px)/1.05 Tight,
+    sans-serif;
+}
 .breakdown {
   margin-top: 21px;
   margin-bottom: 12px;

@@ -1,5 +1,5 @@
 import { draw } from './scenes.js'
-import { starts, slideAt, storySeconds } from './timeline.js'
+import { starts, slideAt, storySeconds, slideNumber } from './timeline.js'
 import { rate, soundtrack } from './music.js'
 import { Muxer, ArrayBufferTarget, zipSync } from './media.js'
 
@@ -32,7 +32,7 @@ export async function carousel(scene, progress, signal) {
   for (let i = 0; i < scene.slides.length; i++) {
     signal.throwIfAborted()
     draw(ctx, scene, i, 2.2)
-    files['0' + (i + 1) + '-vibe-wrapped.png'] = await png(ctx.canvas)
+    files[slideNumber(i) + '-vibe-wrapped.png'] = await png(ctx.canvas)
     progress((i + 1) / scene.slides.length)
   }
   return new Blob([zipSync(files, { level: 0 })], { type: 'application/zip' })
